@@ -422,6 +422,7 @@ export default function LabExplorer({ compact = false }) {
               <button
                 type="button"
                 className="lab-trace-button"
+                data-umami-event="trace-litellm-request"
                 onClick={traceRequest}
               >
                 {trace.run > 0 ? (

@@ -151,7 +151,13 @@ export default function Layout() {
           <NavLink to="/about">
             <UserRound size={17} aria-hidden="true" /> About
           </NavLink>
-          <a href={resumeUrl} target="_blank" rel="noreferrer">
+          <a
+            href={resumeUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-umami-event="resume-click"
+            data-umami-event-source="nav"
+          >
             <FileDown size={17} aria-hidden="true" /> Resume
           </a>
           <NavLink className="nav-contact" to="/contact">

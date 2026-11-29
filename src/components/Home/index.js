@@ -79,10 +79,20 @@ export default function Home() {
             compact
           />
           <div className="home-actions">
-            <Link className="button" to="/portfolio">
+            <Link
+              className="button"
+              to="/portfolio"
+              data-umami-event="hero-cta"
+              data-umami-event-target="work"
+            >
               View selected work <ArrowUpRight size={19} aria-hidden="true" />
             </Link>
-            <Link className="button button-secondary" to="/contact">
+            <Link
+              className="button button-secondary"
+              to="/contact"
+              data-umami-event="hero-cta"
+              data-umami-event-target="contact"
+            >
               Let’s talk <ArrowRight size={19} aria-hidden="true" />
             </Link>
           </div>
@@ -225,6 +235,8 @@ export default function Home() {
           className="home-resume-link"
           href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume.pdf`}
           download
+          data-umami-event="resume-click"
+          data-umami-event-source="home"
         >
           <Download size={22} aria-hidden="true" />
           <span>
