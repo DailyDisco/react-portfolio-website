@@ -42,8 +42,8 @@ const projects = [
     icon: Cpu,
     name: 'Local inference',
     description: 'ExLlamaV3 & TabbyAPI.',
-    metric: '2 merged fixes',
-    metricCaption: 'Historical six-GPU cold prompts: +18%; decode unchanged.',
+    metric: '3 merged fixes',
+    metricCaption: 'Six-GPU benchmarks: +18% cold prompts; 3.7 → 24.8 tok/s under load.',
   },
 ]
 
@@ -102,10 +102,11 @@ export default function Home() {
             </Link>
           </div>
           <div className="home-work-grid">
-            {projects.map((item) => (
+            {projects.map((item, index) => (
               <article
                 className="home-work-summary"
                 key={item.slug}
+                data-selected={index === selected}
                 aria-labelledby={`home-${item.slug}-title`}
               >
                 <h3 id={`home-${item.slug}-title`}>
@@ -183,7 +184,17 @@ export default function Home() {
             aria-live="polite"
             aria-atomic="true"
           >
+            <div className="home-preview-meta">
+              <p className="home-preview-outcome">{study.outcome}</p>
+              <TechStack
+                items={study.stack.slice(0, 4)}
+                label={`${project.name} technologies`}
+                className="home-preview-stack"
+                compact
+              />
+            </div>
             <Link
+              className="home-preview-cta"
               to={`/work/${project.slug}`}
               aria-label={`View selected ${project.name} case study`}
             >

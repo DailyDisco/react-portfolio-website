@@ -1,3 +1,46 @@
+.about-snapshot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 40px;
+}
+
+.about-snapshot > div {
+  padding: 20px 22px;
+  border: 1px solid var(--brand-edge);
+  border-radius: var(--radius-card);
+  background: var(--brand-surface);
+}
+
+.about-snapshot dt {
+  margin-bottom: 8px;
+  color: var(--brand-muted);
+  font: 500 0.8125rem / 1.4 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.about-snapshot dd {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.about-snapshot dd strong {
+  color: var(--brand-ink);
+  font-family: var(--display-font);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.about-snapshot dd span {
+  color: var(--brand-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
 .about-page .about-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
@@ -295,6 +338,10 @@
 }
 
 @media (max-width: 900px) {
+  .about-snapshot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .about-page .about-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
@@ -316,6 +363,12 @@
 }
 
 @media (max-width: 540px) {
+  .about-snapshot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
   .about-recommendations-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

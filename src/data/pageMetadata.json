@@ -18,7 +18,7 @@
     },
     "/infrastructure": {
       "title": "Infrastructure & Open Source | Diego Espino",
-      "description": "Inside Diego Espino's homelab: eight RTX 3090s, Hermes agent setups, MCP integrations, and merged ExLlamaV3 and TabbyAPI fixes."
+      "description": "Inside Diego Espino's homelab: eight RTX 3090s, Hermes agent setups, MCP integrations, and three merged ExLlamaV3 and TabbyAPI fixes."
     },
     "/contact": {
       "title": "Contact Diego Espino",
@@ -38,7 +38,7 @@
     },
     "/work/local-inference": {
       "title": "Local LLM inference and upstream fixes | Diego Espino",
-      "description": "Operating eight RTX 3090s with merged ExLlamaV3 and TabbyAPI fixes. Cold prompt processing improved 18% in a six-GPU benchmark; decode speed was unchanged."
+      "description": "Operating eight RTX 3090s with three merged ExLlamaV3 and TabbyAPI fixes: 18% faster cold prompts and 6.7x faster concurrent streaming in six-GPU benchmarks."
     }
   },
   "notFound": {

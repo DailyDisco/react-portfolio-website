@@ -114,6 +114,10 @@ test('a case without a brief keeps its role, outcome, conceptual diagram, and se
   expect(screen.getByText('Conceptual view')).toBeVisible()
 
   const contents = screen.getByRole('navigation', { name: 'On this page' })
+  expect(within(contents).getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'location'
+  )
   for (const [name, anchor, target] of [
     ['Overview', 'overview', brief],
     [
@@ -123,13 +127,12 @@ test('a case without a brief keeps its role, outcome, conceptual diagram, and se
     ],
     ['Results', 'results', screen.getByRole('heading', { name: 'Results' })],
   ]) {
-    expect(within(contents).getByRole('link', { name })).toHaveAttribute(
-      'href',
-      `#${anchor}`
-    )
+    const link = within(contents).getByRole('link', { name })
+    expect(link).toHaveAttribute('href', `#${anchor}`)
     expect(target).toHaveAttribute('tabindex', '-1')
-    fireEvent.click(within(contents).getByRole('link', { name }))
+    fireEvent.click(link)
     expect(target).toHaveFocus()
+    expect(link).toHaveAttribute('aria-current', 'location')
   }
   expect(
     screen.getAllByRole('navigation', { name: 'On this page' })

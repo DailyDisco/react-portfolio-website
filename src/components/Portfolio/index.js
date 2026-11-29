@@ -3,6 +3,7 @@ import NextChapter from '../NextChapter'
 import { ArrowUpRight, Radio } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { featuredCaseStudies } from '../../data/caseStudies'
+import TechStack from '../TechStack'
 import WorkCard from '../WorkCard'
 import './work.css'
 export default function Portfolio() {
@@ -18,6 +19,8 @@ export default function Portfolio() {
             <a
               className="text-link"
               href="https://github.com/DailyDisco/react-golang-starter-kit"
+              target="_blank"
+              rel="noreferrer"
             >
               React & Go starter <ArrowUpRight size={17} aria-hidden="true" />
             </a>{' '}
@@ -43,6 +46,12 @@ export default function Portfolio() {
             Shared state, resumable event streams, semantic search, and scoped
             access, with executable contract checks for the Unity client.
           </p>
+          <TechStack
+            items={['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Terraform']}
+            label="Confidential mixed reality technologies"
+            className="supporting-stack"
+            compact
+          />
         </div>
         <Link to="/work/realtime-platform">
           Engineering details <ArrowUpRight size={18} aria-hidden="true" />

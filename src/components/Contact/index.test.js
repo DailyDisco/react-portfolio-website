@@ -194,3 +194,25 @@ test('supplies a template subject when omitted, restores the blank on failure, a
   ])
   expect(subject).toHaveValue('')
 })
+
+test('shows inline field errors on invalid submit and clears them on input', () => {
+  render(<Contact />)
+  const form = screen.getByRole('form', { name: 'Contact Diego' })
+  fireEvent.submit(form)
+
+  expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
+  expect(screen.getByText('Please enter your name.')).toBeVisible()
+  expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+  expect(screen.getByText('Please enter your email address.')).toBeVisible()
+  expect(screen.getByLabelText('Message')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  )
+  expect(screen.getByText('Please enter a message.')).toBeVisible()
+
+  fireEvent.input(screen.getByLabelText('Name'), {
+    target: { value: 'Hiring team' },
+  })
+  expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid')
+  expect(screen.queryByText('Please enter your name.')).not.toBeInTheDocument()
+})

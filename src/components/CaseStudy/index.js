@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PageSurface from '../PageSurface'
 import NextChapter from '../NextChapter'
 import { Link, useParams } from 'react-router-dom'
@@ -22,7 +22,7 @@ const nextChapters = {
     to: '/work/local-inference',
     title: 'Local inference',
     description:
-      'How operating my own server led to two fixes merged upstream.',
+      'How operating my own server led to three fixes merged upstream.',
   },
   'local-inference': {
     to: '/about',
@@ -32,10 +32,24 @@ const nextChapters = {
   },
 }
 
+const sectionAnchors = [
+  ['Overview', 'overview'],
+  ['Contributions', 'contributions'],
+  ['Results', 'results'],
+]
+
 export default function CaseStudy() {
   const { slug } = useParams()
   const study = getCaseStudy(slug)
   const navigation = useRef(null)
+  const [activeSection, setActiveSection] = useState('overview')
+  const [readProgress, setReadProgress] = useState(0)
+
+  useEffect(() => {
+    setActiveSection('overview')
+    setReadProgress(0)
+  }, [slug])
+
   useEffect(() => {
     const menu = navigation.current
     if (!menu) return undefined
@@ -69,6 +83,46 @@ export default function CaseStudy() {
       window.removeEventListener('resize', updateOffsets)
     }
   }, [slug])
+
+  useEffect(() => {
+    if (typeof window.IntersectionObserver !== 'function') return undefined
+    const targets = sectionAnchors
+      .map(([, id]) => document.getElementById(id))
+      .filter(Boolean)
+    if (targets.length === 0) return undefined
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
+          )
+        if (visible.length > 0) setActiveSection(visible[0].target.id)
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
+    )
+    targets.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [slug])
+
+  useEffect(() => {
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return undefined
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight
+      if (scrollable <= 0) {
+        setReadProgress(0)
+        return
+      }
+      setReadProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)))
+    }
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    return () => window.removeEventListener('scroll', updateProgress)
+  }, [slug])
   if (!study) return <NotFound />
   const briefItems = [
     ['Ownership', study.brief?.ownership],
@@ -86,6 +140,9 @@ export default function CaseStudy() {
       as="article"
       className="page-shell case-study segmented-page"
     >
+      <div className="case-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${readProgress})` }} />
+      </div>
       <header className="page-heading page-panel page-panel-primary">
         <Link className="text-link back-link" to="/portfolio">
           <ArrowLeft size={17} aria-hidden="true" /> All projects
@@ -101,29 +158,31 @@ export default function CaseStudy() {
         className="case-section-nav"
         aria-label="On this page"
       >
-        {[
-          ['Overview', 'overview'],
-          ['Contributions', 'contributions'],
-          ['Results', 'results'],
-        ].map(([label, anchor]) => (
-          <a
-            href={`#${anchor}`}
-            key={anchor}
-            onClick={(event) => {
-              if (
-                event.button !== 0 ||
-                event.ctrlKey ||
-                event.metaKey ||
-                event.altKey ||
-                event.shiftKey
-              )
-                return
-              document.getElementById(anchor)?.focus({ preventScroll: true })
-            }}
-          >
-            {label}
-          </a>
-        ))}
+        {sectionAnchors.map(([label, anchor]) => {
+          const isActive = activeSection === anchor
+          return (
+            <a
+              href={`#${anchor}`}
+              key={anchor}
+              className={isActive ? 'is-active' : undefined}
+              aria-current={isActive ? 'location' : undefined}
+              onClick={(event) => {
+                setActiveSection(anchor)
+                if (
+                  event.button !== 0 ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.altKey ||
+                  event.shiftKey
+                )
+                  return
+                document.getElementById(anchor)?.focus({ preventScroll: true })
+              }}
+            >
+              {label}
+            </a>
+          )
+        })}
       </nav>
       <section className="page-panel case-primary-content">
         <section
@@ -240,13 +299,21 @@ export default function CaseStudy() {
               <div className="evidence-links">
                 {study.links.map((link) => (
                   <a
-                    className="text-link"
+                    className="evidence-link-card"
                     key={link.url}
                     href={link.url}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {link.label} <ArrowUpRight size={16} aria-hidden="true" />
+                    <span>{link.label}</span>
+                    {link.status && (
+                      <span
+                        className={`pr-status pr-status-${link.status}`}
+                      >
+                        {link.status === 'merged' ? 'Merged' : 'Open'}
+                      </span>
+                    )}
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 ))}
               </div>

@@ -7,10 +7,14 @@ export default function SiteFooter() {
     <footer className="console-outside-footer">
       <p>Diego Espino · Full-stack engineer.</p>
       <div>
-        <a href="https://github.com/DailyDisco">
+        <a href="https://github.com/DailyDisco" target="_blank" rel="noreferrer">
           <TechIcon name="GitHub" size={17} /> GitHub
         </a>
-        <a href="https://www.linkedin.com/in/developerdiego/">
+        <a
+          href="https://www.linkedin.com/in/developerdiego/"
+          target="_blank"
+          rel="noreferrer"
+        >
           <ExternalLink size={17} aria-hidden="true" /> LinkedIn
         </a>
         <a

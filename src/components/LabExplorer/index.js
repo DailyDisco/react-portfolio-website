@@ -27,14 +27,14 @@ const views = {
     category: 'Inference stack',
     title: 'From a coding agent to local compute.',
     description:
-      'An OpenAI-compatible gateway routes coding-agent requests to local model servers. As of November 7, 2026, Flash-Next runs through TabbyAPI with ExLlamaV3, alongside a 27B worker served by llama.cpp.',
+      'An OpenAI-compatible gateway routes coding-agent requests to local model servers. As of November 2026, TabbyAPI with ExLlamaV3 serves the primary model alongside dedicated vLLM workers.',
     details: [
       ['Interface', 'OpenAI-compatible gateway', 'OpenAI-compatible gateway'],
       ['Primary backend', 'TabbyAPI + ExLlamaV3', 'ExLlamaV3'],
-      ['Worker backend', 'llama.cpp'],
+      ['Worker backend', 'vLLM'],
     ],
     illustration:
-      'Conceptual request path: coding agent, OpenAI-compatible gateway, model server, then local GPUs. TabbyAPI with ExLlamaV3 serves the primary model; llama.cpp serves the worker.',
+      'Conceptual request path: coding agent, OpenAI-compatible gateway, model server, then local GPUs. TabbyAPI with ExLlamaV3 serves the primary model; vLLM serves worker lanes.',
     caption: 'Conceptual request path · Local model serving',
   },
   homelab: {

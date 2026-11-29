@@ -62,6 +62,36 @@ export default function About() {
             build web applications and the infrastructure behind them.
           </p>
         </header>
+        <dl className="about-snapshot" aria-label="Engineering snapshot">
+          <div>
+            <dt>Production delivery</dt>
+            <dd>
+              <strong>4+ years</strong>
+              <span>Consulting since 2021 · Lumara founded 2025</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Team &amp; product scale</dt>
+            <dd>
+              <strong>1,000+ units</strong>
+              <span>Led 4 developers · cut daily admin from 3h to 1h</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Local GPU cluster</dt>
+            <dd>
+              <strong>8 × RTX 3090</strong>
+              <span>192 GiB VRAM · TabbyAPI, ExLlamaV3 &amp; vLLM</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Open source</dt>
+            <dd>
+              <strong>3 merged fixes</strong>
+              <span>ExLlamaV3 &amp; TabbyAPI + active LoRA/agent PRs</span>
+            </dd>
+          </div>
+        </dl>
         <div className="about-layout">
           <section className="about-story">
             <div className="about-story-intro">
@@ -103,8 +133,10 @@ export default function About() {
               <a
                 className="text-link"
                 href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume.pdf`}
+                target="_blank"
+                rel="noreferrer"
               >
-                Read my resume <ArrowDown size={17} aria-hidden="true" />
+                Download resume (PDF) <ArrowDown size={17} aria-hidden="true" />
               </a>
             </div>
           </section>
@@ -147,7 +179,12 @@ export default function About() {
           >
             People I’ve worked with.
           </h2>
-          <a className="text-link" href={recommendationsUrl}>
+          <a
+            className="text-link"
+            href={recommendationsUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             Read the full recommendations
             <ArrowUpRight size={17} aria-hidden="true" />
           </a>
@@ -186,9 +223,10 @@ export default function About() {
             <div>
               <h3>Built at home</h3>
               <p>
-                I run a multi-GPU inference server and Proxmox homelab.
-                Debugging that setup led to fixes merged into ExLlamaV3 and
-                TabbyAPI.
+                I run an eight-GPU RTX 3090 inference server (192 GiB VRAM) and
+                Proxmox homelab. Debugging real workloads led to three fixes
+                merged into ExLlamaV3 and TabbyAPI, plus active LoRA and
+                caching PRs.
               </p>
               <Link to="/infrastructure">
                 Inside the homelab
@@ -201,9 +239,9 @@ export default function About() {
             <div>
               <h3>Agents with a working environment</h3>
               <p>
-                I configure Hermes and other agent environments, connect MCP
-                tools, and set up local inference. I test the complete workflow,
-                including tool access and recovery.
+                I run Hermes and coding agents across a multi-machine fleet
+                (Linux, macOS, and Windows), connect MCP tools, and verify tool
+                access, routing, and recovery in live sessions.
               </p>
               <Link to="/infrastructure#agents">
                 Agent setups & MCP

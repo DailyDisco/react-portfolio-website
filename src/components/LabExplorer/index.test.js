@@ -39,7 +39,7 @@ test('switching views changes both the schematic and engineering details', async
   expect(
     screen.getByText('OpenAI-compatible gateway', { selector: 'dd' })
   ).toBeVisible()
-  expect(screen.getByText('llama.cpp', { selector: 'dd' })).toBeVisible()
+  expect(screen.getByText('vLLM', { selector: 'dd' })).toBeVisible()
   expect(
     screen.getByText('TabbyAPI + ExLlamaV3', { selector: 'dd' })
   ).toBeVisible()

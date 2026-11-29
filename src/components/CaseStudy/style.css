@@ -1,3 +1,19 @@
+.case-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 2px;
+  pointer-events: none;
+}
+.case-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand-accent);
+  transform-origin: left center;
+}
 .case-study .page-heading .back-link {
   margin-bottom: 25px;
 }
@@ -37,6 +53,10 @@
 .case-study .case-section-nav a:hover {
   color: var(--brand-accent-ink);
   background: var(--brand-surface);
+}
+.case-study .case-section-nav a.is-active {
+  background: var(--brand-ink);
+  color: var(--brand-paper);
 }
 .case-study #overview,
 .case-study #context,
@@ -183,6 +203,59 @@
 }
 .case-study .scope-note {
   border-radius: var(--radius-input);
+}
+.case-study .evidence-links {
+  display: grid;
+  gap: 10px;
+}
+.case-study .evidence-link-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--brand-edge);
+  border-radius: var(--radius-input);
+  background: var(--brand-surface-raised);
+  color: var(--brand-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.case-study .evidence-link-card:hover {
+  border-color: var(--brand-accent);
+  background: var(--brand-surface);
+}
+.case-study .evidence-link-card > span:first-child {
+  margin-right: auto;
+}
+.case-study .evidence-link-card > svg {
+  flex-shrink: 0;
+  color: var(--brand-accent-ink);
+}
+.case-study .pr-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.case-study .pr-status-merged {
+  background: var(--brand-status-surface);
+  color: var(--brand-ink);
+  border: 1px solid var(--brand-status-edge);
+}
+.case-study .pr-status-open {
+  background: var(--brand-surface);
+  color: var(--brand-accent-ink);
+  border: 1px solid var(--brand-edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-progress {
+    display: none;
+  }
 }
 .case-study .case-hiring {
   display: grid;

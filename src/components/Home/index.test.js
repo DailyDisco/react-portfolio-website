@@ -27,6 +27,9 @@ test('project controls update the nearby cover and destination while keeping all
     '/work/emmut-cover-desktop-mobile.webp'
   )
   expect(
+    preview.getByText('3 hours → 1 hour of daily admin work')
+  ).toBeVisible()
+  expect(
     preview.getByRole('link', { name: 'View selected Emmut case study' })
   ).toHaveAttribute('href', '/work/property-platform')
 
@@ -40,6 +43,9 @@ test('project controls update the nearby cover and destination while keeping all
   const cloudCover = preview.getByRole('img').getAttribute('src')
   expect(cloudCover).not.toBe('/work/emmut-cover-desktop-mobile.webp')
   expect(
+    preview.getByText('7 production lead workflows migrated')
+  ).toBeVisible()
+  expect(
     preview.getByRole('link', {
       name: 'View selected AWS → Railway case study',
     })
@@ -51,6 +57,11 @@ test('project controls update the nearby cover and destination while keeping all
   expect(selectors.getByRole('button', { name: /Systems/ })).toHaveFocus()
   expect(cloud).toHaveAttribute('aria-pressed', 'false')
   expect(preview.getByRole('img').getAttribute('src')).not.toBe(cloudCover)
+  expect(
+    preview.getByText(
+      '3 upstream fixes merged (+18% cold prompts; 6.7× faster concurrent streaming)'
+    )
+  ).toBeVisible()
   expect(
     preview.getByRole('link', {
       name: 'View selected Local inference case study',
@@ -88,13 +99,13 @@ test('the homepage keeps hiring evidence, deeper work, and contact actions immed
       screen.getByRole('region', { name: 'A few things I’ve shipped.' })
     ).getByText('Daily admin work per employee. Measured.')
   ).toBeVisible()
-  for (const metric of ['3h → 1h', '7 workflows', '2 merged fixes']) {
+  for (const metric of ['3h → 1h', '7 workflows', '3 merged fixes']) {
     expect(within(portfolio).getAllByText(metric)).toHaveLength(1)
     expect(within(portfolio).getByText(metric)).toBeVisible()
   }
   expect(
     within(portfolio).getAllByText(
-      'Historical six-GPU cold prompts: +18%; decode unchanged.'
+      'Six-GPU benchmarks: +18% cold prompts; 3.7 → 24.8 tok/s under load.'
     )
   ).toHaveLength(1)
   for (const [name, slug] of [
