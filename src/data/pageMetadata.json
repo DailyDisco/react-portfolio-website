@@ -6,7 +6,7 @@
   "pages": {
     "/": {
       "title": "Diego Espino | Full Stack Engineer & Technical Lead",
-      "description": "Diego Espino builds web products and the systems they run on. Explore full-stack engineering, cloud migrations, and an eight-GPU homelab in Dallas-Fort Worth."
+      "description": "Diego Espino builds web products and the systems they run on. Explore full-stack engineering, cloud migrations, and a nine-GPU (240 GiB) AI homelab in Dallas-Fort Worth."
     },
     "/portfolio": {
       "title": "Selected Work | Diego Espino",
@@ -18,7 +18,7 @@
     },
     "/infrastructure": {
       "title": "Infrastructure & Open Source | Diego Espino",
-      "description": "Inside Diego Espino's homelab: eight RTX 3090s, Hermes agent setups, MCP integrations, and three merged ExLlamaV3 and TabbyAPI fixes."
+      "description": "Inside Diego Espino's homelab: eight RTX 3090s and an RTX A6000 (240 GiB) serving TabbyAPI/ExLlamaV3 and vLLM behind LiteLLM, Hermes agents, and three merged upstream fixes."
     },
     "/contact": {
       "title": "Contact Diego Espino",
@@ -38,7 +38,7 @@
     },
     "/work/local-inference": {
       "title": "Local LLM inference and upstream fixes | Diego Espino",
-      "description": "Operating eight RTX 3090s with three merged ExLlamaV3 and TabbyAPI fixes: 18% faster cold prompts and 6.7x faster concurrent streaming in six-GPU benchmarks."
+      "description": "Operating nine local GPUs (eight RTX 3090s + RTX A6000, 240 GiB) with LiteLLM, TabbyAPI, ExLlamaV3, and vLLM, plus three merged upstream fixes."
     }
   },
   "notFound": {

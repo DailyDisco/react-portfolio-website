@@ -80,8 +80,8 @@ export default function About() {
           <div>
             <dt>Local GPU cluster</dt>
             <dd>
-              <strong>8 × RTX 3090</strong>
-              <span>192 GiB VRAM · TabbyAPI, ExLlamaV3 &amp; vLLM</span>
+              <strong>9 GPUs · 240 GiB</strong>
+              <span>8 × RTX 3090 + A6000 · LiteLLM, TabbyAPI &amp; vLLM</span>
             </dd>
           </div>
           <div>
@@ -223,10 +223,12 @@ export default function About() {
             <div>
               <h3>Built at home</h3>
               <p>
-                I run an eight-GPU RTX 3090 inference server (192 GiB VRAM) and
-                Proxmox homelab. Debugging real workloads led to three fixes
-                merged into ExLlamaV3 and TabbyAPI, plus active LoRA and
-                caching PRs.
+                I run nine GPUs (240 GiB VRAM) through LiteLLM: eight RTX 3090s
+                serving Qwen3.8-Flash-Next (TabbyAPI/ExLlamaV3) plus two vLLM
+                Inkling instances, and a Proxmox RTX A6000 running a third vLLM
+                Inkling worker. Debugging real workloads led to three fixes
+                merged into ExLlamaV3 and TabbyAPI, plus active LoRA and agent
+                PRs.
               </p>
               <Link to="/infrastructure">
                 Inside the homelab

@@ -208,8 +208,8 @@ export default function Home() {
         <Link className="home-lab-link" to="/infrastructure">
           <Cpu size={22} aria-hidden="true" />
           <span>
-            <small>Built at home</small>
-            <strong>Eight GPUs. Built and run by me.</strong>
+            <small>Built at home · LiteLLM, TabbyAPI &amp; vLLM</small>
+            <strong>Eight 3090s + an A6000 (240 GiB).</strong>
           </span>
           <ArrowUpRight size={21} aria-hidden="true" />
         </Link>

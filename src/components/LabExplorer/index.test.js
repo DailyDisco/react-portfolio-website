@@ -18,6 +18,8 @@ test('starts with the eight-GPU machine and its supported memory figures', () =>
   )
   expect(screen.getByText('8 × NVIDIA RTX 3090')).toBeVisible()
   expect(screen.getByText('24 GiB each · 192 GiB combined')).toBeVisible()
+  expect(screen.getByText('1 × NVIDIA RTX A6000 (48 GiB)')).toBeVisible()
+  expect(screen.getByText('240 GiB across 9 GPUs')).toBeVisible()
   expect(
     screen.getByRole('img', { name: /eight RTX 3090 GPUs/ })
   ).toBeInTheDocument()
@@ -37,11 +39,17 @@ test('switching views changes both the schematic and engineering details', async
     'false'
   )
   expect(
-    screen.getByText('OpenAI-compatible gateway', { selector: 'dd' })
+    screen.getByText('LiteLLM (OpenAI-compatible)', { selector: 'dd' })
   ).toBeVisible()
-  expect(screen.getByText('vLLM', { selector: 'dd' })).toBeVisible()
   expect(
-    screen.getByText('TabbyAPI + ExLlamaV3', { selector: 'dd' })
+    screen.getByText('vLLM (2 × 3090 Inkling + 1 × A6000 Inkling)', {
+      selector: 'dd',
+    })
+  ).toBeVisible()
+  expect(
+    screen.getByText('TabbyAPI + ExLlamaV3 (1 × Qwen Flash-Next)', {
+      selector: 'dd',
+    })
   ).toBeVisible()
   expect(
     screen.getByRole('img', { name: /Conceptual request path/ })
@@ -152,7 +160,9 @@ test('reduced-motion visitors get the complete request explanation immediately',
       'Coding agent → gateway → model server → local GPUs.'
     )
     expect(
-      screen.getByRole('img', { name: /TabbyAPI with ExLlamaV3 serves the primary model/ })
+      screen.getByRole('img', {
+        name: /TabbyAPI with ExLlamaV3 serves Qwen3\.8-Flash-Next/,
+      })
     ).toBeVisible()
     await user.click(
       screen.getByRole('button', { name: 'Replay request trace' })

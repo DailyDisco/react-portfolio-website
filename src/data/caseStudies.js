@@ -212,24 +212,25 @@ export const caseStudies = [
       caption: 'Six-GPU benchmark · merged fixes',
     },
     summary:
-      'My local AI server now runs eight GPUs. Operating it led to three merged upstream fixes in ExLlamaV3 and TabbyAPI, improving cold prompts by 18% and concurrent streaming responsiveness.',
+      'I run 240 GiB of local GPU memory across eight RTX 3090s and an RTX A6000 using LiteLLM, TabbyAPI (ExLlamaV3), and vLLM. Operating the stack led to three merged upstream fixes.',
     outcome:
       '3 upstream fixes merged (+18% cold prompts; 6.7× faster concurrent streaming)',
     role: 'Independent infrastructure owner · Open-source contributor',
     period: 'Ongoing · Upstream fixes merged October 2026',
     brief: {
       ownership:
-        'Built and operate an eight-GPU inference server; traced performance, concurrency, and recovery problems into ExLlamaV3 and TabbyAPI.',
+        'Built and operate a two-host, nine-GPU inference cluster (8 × RTX 3090 running Qwen3.8-Flash-Next + two Inkling instances, plus a Proxmox RTX A6000 Inkling worker) behind LiteLLM; traced bottlenecks and recovery bugs into ExLlamaV3 and TabbyAPI.',
       decision:
-        'Parallelize CPU all-reduce with AVX2, add fair generation scheduling during overlapping prefills, and release old generators before allocating replacements.',
+        'Route coding agents through LiteLLM across TabbyAPI/ExLlamaV3 and three vLLM Inkling workers; parallelize CPU all-reduce with AVX2, add fair generation scheduling, and release old generators before allocating replacements.',
       verification:
         'Measured 1,238 → 1,458 cold-prompt tokens/second and 3.7 → 24.8 concurrent streaming tokens/second on six GPUs, with solo decode unchanged. All three fixes merged.',
     },
     stack: [
       'C++',
       'Python',
-      'ExLlamaV3',
+      'LiteLLM',
       'TabbyAPI',
+      'ExLlamaV3',
       'vLLM',
       'Linux',
       'Proxmox',
@@ -237,13 +238,17 @@ export const caseStudies = [
       'Tailscale',
     ],
     highlights: [
-      { value: '8 GPUs', label: 'NVIDIA RTX 3090 inference server' },
-      { value: '192 GiB', label: 'combined GPU memory' },
+      { value: '9 GPUs', label: '8 × RTX 3090 + 1 × RTX A6000' },
+      { value: '240 GiB', label: 'combined local inference VRAM' },
       { value: '3', label: 'fixes merged upstream' },
     ],
     challenge:
-      'My inference server for coding agents runs eight NVIDIA RTX 3090 GPUs. Operating multi-user agent workloads exposed a CPU communication bottleneck during prompt processing, severe streaming stalls during concurrent long-prompt ingestion, and a cache-lifetime problem during error recovery. I traced all three into the upstream projects.',
+      'My local inference cluster serves coding agents across nine GPUs (240 GiB VRAM): an eight-RTX-3090 workstation running one Qwen3.8-Flash-Next instance on TabbyAPI/ExLlamaV3 (4 GPUs) and two Inkling-2-Mini instances on vLLM (4 GPUs), paired with a third Inkling-2-Mini long-context worker on an RTX A6000 (48 GiB) in Proxmox, all unified behind LiteLLM. Operating multi-user agent workloads exposed a CPU communication bottleneck during prompt processing, severe streaming stalls during concurrent long-prompt ingestion, and a cache-lifetime problem during error recovery.',
     approach: [
+      {
+        title: 'Multi-host inference routing with LiteLLM, TabbyAPI, and vLLM',
+        body: 'LiteLLM exposes an OpenAI-compatible gateway across two GPU hosts: four RTX 3090s serve Qwen3.8-Flash-Next through TabbyAPI and ExLlamaV3, four RTX 3090s run two load-balanced vLLM Inkling-2-Mini instances, and a Proxmox RTX A6000 (48 GiB) handles long-context vLLM Inkling requests and overflow.',
+      },
       {
         title: 'ExLlamaV3 CPU all-reduce performance',
         body: 'In ExLlamaV3 (PR #447), I implemented multithreaded AVX2 CPU all-reduce for tensor-parallel inference. Cold prompt throughput rose from 1,238 to 1,458 tokens per second in my six-GPU benchmark, an 18% improvement. Decode speed remained unchanged.',

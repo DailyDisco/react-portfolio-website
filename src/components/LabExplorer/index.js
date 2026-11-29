@@ -9,17 +9,18 @@ const views = {
     label: 'The machine',
     number: '01',
     category: 'Hardware',
-    title: 'Eight GPUs. One local inference server.',
+    title: 'Nine GPUs. 240 GiB for local inference.',
     description:
-      'I built and operate an eight-RTX-3090 server for local models and coding agents.',
+      'An eight-RTX-3090 server (192 GiB) runs Qwen3.8-Flash-Next plus two Inkling instances, paired with an RTX A6000 (48 GiB) long-context Inkling worker on Proxmox.',
     details: [
-      ['Hardware', '8 × NVIDIA RTX 3090', 'NVIDIA'],
-      ['GPU memory', '24 GiB each · 192 GiB combined'],
-      ['Purpose', 'Local model inference'],
+      ['Primary host', '8 × NVIDIA RTX 3090', 'NVIDIA'],
+      ['Primary VRAM', '24 GiB each · 192 GiB combined'],
+      ['Worker host', '1 × NVIDIA RTX A6000 (48 GiB)', 'NVIDIA'],
+      ['Total local VRAM', '240 GiB across 9 GPUs'],
     ],
     illustration:
-      'Illustration of eight RTX 3090 GPUs with 192 GiB of combined memory',
-    caption: 'Schematic illustration · 8 GPUs × 24 GiB',
+      'Illustration of eight RTX 3090 GPUs with 192 GiB of combined memory, paired with an RTX A6000 worker host',
+    caption: 'Schematic illustration · 8 × RTX 3090 (192 GiB) + RTX A6000 (48 GiB)',
   },
   software: {
     label: 'The software',
@@ -27,15 +28,15 @@ const views = {
     category: 'Inference stack',
     title: 'From a coding agent to local compute.',
     description:
-      'An OpenAI-compatible gateway routes coding-agent requests to local model servers. As of November 2026, TabbyAPI with ExLlamaV3 serves the primary model alongside dedicated vLLM workers.',
+      'LiteLLM exposes an OpenAI-compatible gateway routing coding agents across TabbyAPI (ExLlamaV3) for Qwen3.8-Flash-Next on four 3090s, two vLLM Inkling instances on the other four 3090s, and a third vLLM Inkling worker on an RTX A6000.',
     details: [
-      ['Interface', 'OpenAI-compatible gateway', 'OpenAI-compatible gateway'],
-      ['Primary backend', 'TabbyAPI + ExLlamaV3', 'ExLlamaV3'],
-      ['Worker backend', 'vLLM'],
+      ['Gateway', 'LiteLLM (OpenAI-compatible)', 'LiteLLM'],
+      ['Primary model', 'TabbyAPI + ExLlamaV3 (1 × Qwen Flash-Next)', 'ExLlamaV3'],
+      ['Worker pool', 'vLLM (2 × 3090 Inkling + 1 × A6000 Inkling)', 'vLLM'],
     ],
     illustration:
-      'Conceptual request path: coding agent, OpenAI-compatible gateway, model server, then local GPUs. TabbyAPI with ExLlamaV3 serves the primary model; vLLM serves worker lanes.',
-    caption: 'Conceptual request path · Local model serving',
+      'Conceptual request path: coding agent, LiteLLM OpenAI-compatible gateway, model server, then local GPUs. TabbyAPI with ExLlamaV3 serves Qwen3.8-Flash-Next; three vLLM workers serve Inkling across two 3090 pairs and an RTX A6000.',
+    caption: 'Conceptual request path · LiteLLM, TabbyAPI & vLLM',
   },
   homelab: {
     label: 'The homelab',

@@ -26,8 +26,10 @@ export default function Infrastructure() {
           <p className="eyebrow">HOMELAB, AGENTS & OPEN SOURCE</p>
           <h1>Under the hood.</h1>
           <p>
-            I built a local inference server, now expanded to eight GPUs.
-            Operating it led to three fixes merged into ExLlamaV3 and TabbyAPI.
+            I run nine local GPUs (240 GiB VRAM) through LiteLLM, TabbyAPI
+            (ExLlamaV3), and vLLM: eight RTX 3090s running Qwen Flash-Next plus
+            two Inkling instances, and an RTX A6000 Inkling worker on Proxmox.
+            Operating the stack led to three fixes merged upstream.
           </p>
         </header>
         <LabExplorer />
@@ -286,7 +288,9 @@ export default function Infrastructure() {
                 items={['Proxmox', 'Linux']}
                 label="Compute technologies"
               />
-              <span className="system-detail">GPU workloads</span>
+              <span className="system-detail">
+                GPU workloads · 8 × RTX 3090 + RTX A6000
+              </span>
             </dd>
           </div>
           <div>
