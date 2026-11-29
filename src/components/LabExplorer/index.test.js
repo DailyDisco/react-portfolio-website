@@ -21,7 +21,7 @@ test('starts with the eight-GPU machine and its supported memory figures', () =>
   expect(screen.getByText('1 × NVIDIA RTX A6000 (48 GiB)')).toBeVisible()
   expect(screen.getByText('240 GiB across 9 GPUs')).toBeVisible()
   expect(
-    screen.getByRole('img', { name: /eight RTX 3090 GPUs/ })
+    screen.getByRole('img', { name: /nine GPUs totaling 240 GiB/i })
   ).toBeInTheDocument()
 })
 
@@ -110,11 +110,11 @@ test('keyboard users can select every view without focus being moved into the dr
     'true'
   )
   expect(
-    screen.getByRole('img', { name: /eight RTX 3090 GPUs/ })
+    screen.getByRole('img', { name: /nine GPUs totaling 240 GiB/i })
   ).toBeInTheDocument()
 })
 
-test('the request trace starts on demand, can replay, and resets when changing views', async () => {
+test('the request trace starts on demand, switches LiteLLM scenarios, and resets when changing views', async () => {
   const user = userEvent.setup()
   render(<LabExplorer />)
   expect(
@@ -123,9 +123,19 @@ test('the request trace starts on demand, can replay, and resets when changing v
 
   await user.click(screen.getByRole('button', { name: 'The software' }))
   expect(screen.getByRole('status')).toHaveTextContent(
-    'Coding agent → gateway → model server → local GPUs.'
+    'Coding agent → LiteLLM → TabbyAPI/ExLlamaV3 → 4 × RTX 3090 (Qwen3.8-Flash-Next, 262K ctx).'
   )
   expect(screen.getByRole('status')).not.toHaveTextContent('Tracing')
+
+  await user.click(screen.getByRole('button', { name: 'Fast workers' }))
+  expect(screen.getByRole('status')).toHaveTextContent(
+    '2 × Inkling-2-Mini on 4 × RTX 3090'
+  )
+
+  await user.click(screen.getByRole('button', { name: '>150K context' }))
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Proxmox RTX A6000 (48 GiB Inkling, 262K ctx)'
+  )
 
   await user.click(screen.getByRole('button', { name: 'Trace a request' }))
   expect(screen.getByRole('status')).toHaveTextContent(
@@ -157,11 +167,11 @@ test('reduced-motion visitors get the complete request explanation immediately',
 
     expect(screen.getByRole('status')).toHaveTextContent('Trace complete.')
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Coding agent → gateway → model server → local GPUs.'
+      'Coding agent → LiteLLM → TabbyAPI/ExLlamaV3 → 4 × RTX 3090 (Qwen3.8-Flash-Next, 262K ctx).'
     )
     expect(
       screen.getByRole('img', {
-        name: /TabbyAPI with ExLlamaV3 serves Qwen3\.8-Flash-Next/,
+        name: /TabbyAPI with ExLlamaV3 on four RTX 3090s/,
       })
     ).toBeVisible()
     await user.click(

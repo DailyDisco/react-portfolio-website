@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import './style.css'
 
 function PropertyFigure() {
@@ -17,15 +18,15 @@ function PropertyFigure() {
           <span>Before</span>
           <div className="comparison-track">
             <div style={{ width: '100%' }} />
-            <strong>3 hours</strong>
           </div>
+          <strong>3 hours</strong>
         </div>
         <div>
           <span>After</span>
           <div className="comparison-track">
             <div style={{ width: '33.333%' }} />
-            <strong>1 hour</strong>
           </div>
+          <strong>1 hour</strong>
         </div>
       </div>
       <figcaption>
@@ -119,43 +120,89 @@ function StreamFigure() {
   )
 }
 
+const inferenceBenchmarks = {
+  cold: {
+    tab: 'PR #447 · Cold prompts',
+    heading: 'ExLlamaV3 PR #447',
+    scope: '6 × RTX 3090',
+    value: '+18',
+    unit: '%',
+    label: ['cold prompt', 'throughput'],
+    before: { label: 'Before', width: '84.91%', reading: '1,238 tok/s' },
+    after: { label: 'After', width: '100%', reading: '1,458 tok/s' },
+    caption:
+      'Merged PR #447 (multithreaded AVX2 CPU all-reduce) measured on six RTX 3090s. Decode speed was unchanged.',
+  },
+  fair: {
+    tab: 'PR #448 · Concurrent stream',
+    heading: 'ExLlamaV3 PR #448',
+    scope: '6 × RTX 3090 · 33K ingest',
+    value: '6.7',
+    unit: '×',
+    label: ['concurrent stream', 'speed under load'],
+    before: { label: 'Before', width: '14.92%', reading: '3.7 tok/s' },
+    after: { label: 'After', width: '100%', reading: '24.8 tok/s' },
+    caption:
+      'Merged PR #448 (fair scheduling) during a 33,620-token concurrent prompt ingest. Max pause fell from 0.90 s to 0.50 s; solo decode stayed unchanged (~75 tok/s).',
+  },
+}
+
 function InferenceFigure() {
+  const [selected, setSelected] = useState('cold')
+  const benchmark = inferenceBenchmarks[selected]
+
   return (
     <figure className="project-figure inference-figure">
       <div className="figure-heading">
-        <span>ExLlamaV3 benchmark</span>
-        <span>6 × RTX 3090</span>
+        <span>{benchmark.heading}</span>
+        <span>{benchmark.scope}</span>
       </div>
-      <div className="benchmark-result">
-        <strong>
-          +18<span>%</span>
-        </strong>
-        <p>
-          cold prompt
-          <br />
-          throughput
-        </p>
+      <div
+        className="figure-toggle"
+        role="group"
+        aria-label="Choose an upstream benchmark"
+      >
+        {Object.entries(inferenceBenchmarks).map(([key, item]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={selected === key}
+            onClick={() => setSelected(key)}
+          >
+            {item.tab}
+          </button>
+        ))}
       </div>
-      <div className="comparison-bars">
-        <div>
-          <span>Before</span>
-          <div className="comparison-track">
-            <div style={{ width: '84.91%' }} />
-            <strong>1,238 tok/s</strong>
+      <div aria-live="polite" aria-atomic="true">
+        <div className="benchmark-result">
+          <strong>
+            {benchmark.value}
+            <span>{benchmark.unit}</span>
+          </strong>
+          <p>
+            {benchmark.label[0]}
+            <br />
+            {benchmark.label[1]}
+          </p>
+        </div>
+        <div className="comparison-bars">
+          <div>
+            <span>{benchmark.before.label}</span>
+            <div className="comparison-track">
+              <div style={{ width: benchmark.before.width }} />
+            </div>
+            <strong>{benchmark.before.reading}</strong>
+          </div>
+          <div>
+            <span>{benchmark.after.label}</span>
+            <div className="comparison-track">
+              <div style={{ width: benchmark.after.width }} />
+            </div>
+            <strong>{benchmark.after.reading}</strong>
           </div>
         </div>
-        <div>
-          <span>After</span>
-          <div className="comparison-track">
-            <div style={{ width: '100%' }} />
-            <strong>1,458 tok/s</strong>
-          </div>
-        </div>
       </div>
-      <figcaption>
-        Measured on my six-GPU setup after the CPU all-reduce fix. Decode speed
-        was unchanged.
-      </figcaption>
+      <figcaption>{benchmark.caption}</figcaption>
     </figure>
   )
 }

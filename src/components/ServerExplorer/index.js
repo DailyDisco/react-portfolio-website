@@ -4,22 +4,40 @@ import './style.css'
 
 const hardware = {
   gpus: {
-    label: 'GPUs',
-    title: 'Eight RTX 3090s.',
+    label: 'All 9 GPUs',
+    title: 'Nine GPUs. 240 GiB total.',
     description:
-      'Four cards run Qwen3.8-Flash-Next on TabbyAPI/ExLlamaV3 and four run two vLLM Inkling instances, paired with a Proxmox RTX A6000 worker (9 GPUs, 240 GiB total). This layout is a schematic, not a scale replica.',
+      'Eight RTX 3090s (192 GiB) plus a Proxmox RTX A6000 (48 GiB) unified behind LiteLLM. Click any lane in 3D or below to inspect.',
+  },
+  flash: {
+    label: 'Flash-Next',
+    title: '4 × RTX 3090 · TabbyAPI + ExLlamaV3.',
+    description:
+      'Runs 1 × Qwen3.8-Flash-Next (TP=4, 96 GiB VRAM, 262K context) as the flagship coding and reasoning lane.',
+  },
+  inkling: {
+    label: '2× Inkling',
+    title: '4 × RTX 3090 · vLLM dual pool.',
+    description:
+      'Runs 2 × Inkling-2-Mini worker instances (2+2 TP=2, 96 GiB VRAM) for parallel background tasks and fast helpers.',
+  },
+  a6000: {
+    label: 'A6000 (48G)',
+    title: '1 × RTX A6000 · vLLM on Proxmox.',
+    description:
+      'Runs a dedicated 48 GiB Inkling-2-Mini worker for >150K long-context promotion, vision, and idle-lane spill.',
   },
   memory: {
     label: 'Memory',
-    title: '192 GiB combined.',
+    title: '240 GiB combined.',
     description:
-      'Each RTX 3090 has 24 GiB (192 GiB in this chassis), plus a 48 GiB RTX A6000 worker host for 240 GiB combined local inference VRAM.',
+      '192 GiB across eight RTX 3090s plus 48 GiB on the Proxmox RTX A6000. Usable capacity also depends on KV cache and runtime overhead.',
   },
   airflow: {
     label: 'Airflow',
     title: 'Room to breathe.',
     description:
-      'Spacing and cooling matter in a multi-GPU system. The airflow arrangement here is conceptual.',
+      'Spacing and power limits keep multi-GPU thermals predictable. The airflow arrangement here is conceptual.',
   },
 }
 const paletteDefaults = {
@@ -196,7 +214,12 @@ export default function ServerExplorer({ fallback }) {
   function releasePointer(event) {
     if (event.currentTarget.hasPointerCapture?.(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId)
+    const gesture = drag.current
     drag.current = null
+    if (gesture && !gesture.committed && renderer === 'webgl') {
+      const picked = scene.current?.pick?.(event.clientX, event.clientY)
+      if (picked && hardware[picked]) setHighlight(picked)
+    }
   }
   const ready = renderer === 'webgl'
   const detail = hardware[highlight]
@@ -228,7 +251,7 @@ export default function ServerExplorer({ fallback }) {
             className="server-explorer-canvas"
             role="img"
             aria-hidden={!ready}
-            aria-label="Interactive schematic of an eight-GPU inference server. Use the rotation and chassis controls below."
+            aria-label="Interactive 3D schematic of a nine-GPU local inference cluster (eight RTX 3090s plus an RTX A6000). Drag to rotate, click a lane to inspect, or use the controls below."
           />
         )}
       </div>
@@ -249,7 +272,7 @@ export default function ServerExplorer({ fallback }) {
         <div className="server-explorer-tools">
           <p className="server-explorer-status" role="status">
             {ready
-              ? 'Drag sideways or use the controls.'
+              ? 'Drag sideways to rotate, click a GPU lane to inspect, or use the controls.'
               : renderer === 'loading'
                 ? 'Loading the 3D schematic…'
                 : '3D is unavailable here. The illustration and hardware notes still work.'}

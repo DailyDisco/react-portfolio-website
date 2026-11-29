@@ -19,7 +19,7 @@ const views = {
       ['Total local VRAM', '240 GiB across 9 GPUs'],
     ],
     illustration:
-      'Illustration of eight RTX 3090 GPUs with 192 GiB of combined memory, paired with an RTX A6000 worker host',
+      'Illustration of nine GPUs totaling 240 GiB: eight RTX 3090 GPUs (192 GiB) paired with an RTX A6000 worker host (48 GiB)',
     caption: 'Schematic illustration · 8 × RTX 3090 (192 GiB) + RTX A6000 (48 GiB)',
   },
   software: {
@@ -35,7 +35,7 @@ const views = {
       ['Worker pool', 'vLLM (2 × 3090 Inkling + 1 × A6000 Inkling)', 'vLLM'],
     ],
     illustration:
-      'Conceptual request path: coding agent, LiteLLM OpenAI-compatible gateway, model server, then local GPUs. TabbyAPI with ExLlamaV3 serves Qwen3.8-Flash-Next; three vLLM workers serve Inkling across two 3090 pairs and an RTX A6000.',
+      'Conceptual request path: coding agent, LiteLLM OpenAI-compatible gateway, then three local GPU lanes: TabbyAPI with ExLlamaV3 on four RTX 3090s, two vLLM Inkling workers on four RTX 3090s, and a vLLM RTX A6000 worker.',
     caption: 'Conceptual request path · LiteLLM, TabbyAPI & vLLM',
   },
   homelab: {
@@ -59,12 +59,12 @@ const views = {
 function MachineDrawing() {
   return (
     <>
-      <path className="lab-guide" d="M38 286H438" />
+      <path className="lab-guide" d="M38 286H442" />
       {Array.from({ length: 8 }, (_, index) => (
         <g
-          className="lab-board"
+          className={`lab-board ${index < 4 ? 'lab-board-flash' : 'lab-board-inkling'}`}
           key={index}
-          transform={`translate(${49 + index * 6} ${36 + index * 27})`}
+          transform={`translate(${42 + index * 6} ${36 + index * 27})`}
         >
           <path
             className="lab-board-edge"
@@ -79,96 +79,145 @@ function MachineDrawing() {
           />
         </g>
       ))}
-      <text className="lab-svg-total" x="334" y="109" textAnchor="middle">
-        192
+      <text className="lab-svg-total" x="366" y="102" textAnchor="middle">
+        240
       </text>
       <text
         className="lab-svg-label lab-svg-accent"
-        x="334"
-        y="139"
+        x="366"
+        y="132"
         textAnchor="middle"
       >
-        GiB
+        GiB · 9 GPUs
       </text>
-      <path className="lab-trace lab-trace-accent" d="M335 159V228H309" />
-      <circle className="lab-dot" cx="309" cy="228" r="4" />
+      <path className="lab-trace lab-trace-accent" d="M366 146V180" />
+      <circle className="lab-dot" cx="366" cy="180" r="4" />
+      <g className="lab-board-a6000" transform="translate(296 194)">
+        <rect x="0" y="0" width="140" height="58" rx="8" />
+        <path className="lab-board-chip" d="M16 14H40L52 24H28Z" />
+        <text className="lab-svg-secondary" x="70" y="45" textAnchor="middle">
+          A6000 · 48G
+        </text>
+      </g>
     </>
   )
 }
 
-const requestPath = 'M137 83H341Q377 83 377 119V206Q377 238 343 238H140'
+const routingScenarios = {
+  flash: {
+    label: 'Main coding',
+    summary:
+      'Coding agent → LiteLLM → TabbyAPI/ExLlamaV3 → 4 × RTX 3090 (Qwen3.8-Flash-Next, 262K ctx).',
+    path: 'M114 70H260V128Q260 154 234 154H118Q92 154 92 180V200',
+    target: { x: 92, y: 224 },
+  },
+  pool: {
+    label: 'Fast workers',
+    summary:
+      'Coding agent → LiteLLM → vLLM load-balanced pool → 2 × Inkling-2-Mini on 4 × RTX 3090.',
+    path: 'M114 70H260V150L244 166V200',
+    target: { x: 244, y: 224 },
+  },
+  a6000: {
+    label: '>150K context',
+    summary:
+      'Coding agent → LiteLLM smart promotion → vLLM → Proxmox RTX A6000 (48 GiB Inkling, 262K ctx).',
+    path: 'M114 70H260V128Q260 154 286 154H370Q396 154 396 180V200',
+    target: { x: 396, y: 224 },
+  },
+}
 
-function SoftwareDrawing({ trace, onTraceComplete }) {
+function SoftwareDrawing({ scenario, trace, onTraceComplete }) {
+  const active = routingScenarios[scenario]
   return (
     <>
-      <path className="lab-request-path" d={requestPath} />
-      <path
-        className="lab-arrow"
-        d="M238 76L248 83L238 90M257 231L247 238L257 245"
-      />
-      <circle className="lab-operation-node" cx="116" cy="83" r="24" />
+      <path className="lab-request-path" d={routingScenarios.flash.path} />
+      <path className="lab-request-path" d={routingScenarios.pool.path} />
+      <path className="lab-request-path" d={routingScenarios.a6000.path} />
+      <path className="lab-request-path-active" d={active.path} />
+      <path className="lab-arrow" d="M180 63L190 70L180 77" />
+
+      <circle className="lab-operation-node" cx="92" cy="70" r="22" />
       <path
         className="lab-operation-icon"
-        d="M106 77L113 83L106 89M118 90H128"
+        d="M83 64L90 70L83 76M94 77H103"
       />
-      <path className="lab-gateway" d="M331 65V101M341 65V101M351 65V101" />
-      <circle className="lab-operation-node" cx="343" cy="238" r="24" />
-      <circle className="lab-api-center" cx="343" cy="238" r="8" />
-      <path
-        className="lab-engine-core"
-        d="M95 216H120L133 238L120 260H95L82 238Z"
-      />
-      <path className="lab-operation-icon" d="M98 233H118M98 242H118" />
+      <text className="lab-svg-secondary" x="92" y="114" textAnchor="middle">
+        Agent
+      </text>
+
+      <circle className="lab-operation-node" cx="260" cy="70" r="24" />
+      <path className="lab-gateway" d="M250 56V84M260 56V84M270 56V84" />
+      <text className="lab-svg-secondary" x="260" y="40" textAnchor="middle">
+        LiteLLM
+      </text>
+
+      {[
+        { key: 'flash', x: 92, top: 'TabbyAPI', sub: '4 × 3090' },
+        { key: 'pool', x: 244, top: 'vLLM pool', sub: '2 × Inkling' },
+        { key: 'a6000', x: 396, top: 'vLLM', sub: 'A6000 48G' },
+      ].map((lane) => (
+        <g
+          key={lane.key}
+          className={
+            scenario === lane.key
+              ? 'lab-lane-node is-selected'
+              : 'lab-lane-node'
+          }
+        >
+          <circle cx={lane.x} cy="224" r="22" />
+          <circle className="lab-api-center" cx={lane.x} cy="224" r="7" />
+          <text
+            className="lab-svg-secondary"
+            x={lane.x}
+            y="272"
+            textAnchor="middle"
+          >
+            {lane.top}
+          </text>
+          <text
+            className="lab-svg-secondary"
+            x={lane.x}
+            y="298"
+            textAnchor="middle"
+          >
+            {lane.sub}
+          </text>
+        </g>
+      ))}
+
       {trace.run > 0 && (
         <g
-          key={trace.run}
+          key={`${scenario}-${trace.run}`}
           className={`lab-request-trace${trace.status === 'complete' ? ' is-complete' : ''}`}
           aria-hidden="true"
         >
           <path
             className="lab-request-progress"
-            d={requestPath}
+            d={active.path}
             pathLength="1"
           />
           <circle
             className="lab-request-node lab-request-agent"
-            cx="116"
-            cy="83"
-            r="32"
+            cx="92"
+            cy="70"
+            r="28"
           />
           <circle
             className="lab-request-node lab-request-gateway"
-            cx="341"
-            cy="83"
+            cx="260"
+            cy="70"
             r="30"
           />
           <circle
-            className="lab-request-node lab-request-server"
-            cx="343"
-            cy="238"
-            r="32"
-          />
-          <circle
             className="lab-request-node lab-request-gpus"
-            cx="109"
-            cy="238"
-            r="35"
+            cx={active.target.x}
+            cy={active.target.y}
+            r="30"
             onAnimationEnd={() => onTraceComplete(trace.run)}
           />
         </g>
       )}
-      <text className="lab-svg-label" x="116" y="142" textAnchor="middle">
-        Coding agent
-      </text>
-      <text className="lab-svg-label" x="341" y="142" textAnchor="middle">
-        Gateway
-      </text>
-      <text className="lab-svg-label" x="343" y="296" textAnchor="middle">
-        Model server
-      </text>
-      <text className="lab-svg-label" x="109" y="296" textAnchor="middle">
-        Local GPUs
-      </text>
     </>
   )
 }
@@ -226,6 +275,7 @@ const controlIcons = { machine: Cpu, software: Workflow, homelab: Server }
 
 export default function LabExplorer({ compact = false }) {
   const [selectedView, setSelectedView] = useState('machine')
+  const [scenario, setScenario] = useState('flash')
   const [trace, setTrace] = useState({ run: 0, status: 'idle' })
   const [reducedMotion, setReducedMotion] = useState(
     () =>
@@ -263,6 +313,12 @@ export default function LabExplorer({ compact = false }) {
   function selectView(nextView) {
     if (nextView === selectedView) return
     setSelectedView(nextView)
+    setTrace({ run: 0, status: 'idle' })
+  }
+
+  function selectScenario(nextScenario) {
+    if (nextScenario === scenario) return
+    setScenario(nextScenario)
     setTrace({ run: 0, status: 'idle' })
   }
 
@@ -337,12 +393,32 @@ export default function LabExplorer({ compact = false }) {
               role="img"
               aria-label={view.illustration}
             >
-              <Drawing trace={trace} onTraceComplete={completeTrace} />
+              <Drawing
+                scenario={scenario}
+                trace={trace}
+                onTraceComplete={completeTrace}
+              />
             </svg>
           )}
           <figcaption>{view.caption}</figcaption>
           {selectedView === 'software' && (
             <div className="lab-request-controls">
+              <div
+                className="lab-scenario-controls"
+                role="group"
+                aria-label="Choose a LiteLLM routing scenario"
+              >
+                {Object.entries(routingScenarios).map(([key, item]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={scenario === key}
+                    onClick={() => selectScenario(key)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
                 className="lab-trace-button"
@@ -363,7 +439,7 @@ export default function LabExplorer({ compact = false }) {
                       ? 'Trace complete.'
                       : 'Request path'}
                 </span>
-                Coding agent → gateway → model server → local GPUs.
+                {routingScenarios[scenario].summary}
               </p>
             </div>
           )}
