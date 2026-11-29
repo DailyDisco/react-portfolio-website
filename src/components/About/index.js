@@ -135,6 +135,8 @@ export default function About() {
                 href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume.pdf`}
                 target="_blank"
                 rel="noreferrer"
+                data-umami-event="resume-click"
+                data-umami-event-source="about"
               >
                 Download resume (PDF) <ArrowDown size={17} aria-hidden="true" />
               </a>

@@ -77,6 +77,7 @@ const Contact = () => {
         form.reset()
         setFieldErrors({ name: '', email: '', message: '' })
         setStatus('success')
+        window.umami?.track?.('contact-submit')
       }
     } catch {
       if (mounted.current) {
@@ -142,7 +143,10 @@ const Contact = () => {
         <div className="contact-details">
           <h2>Email me directly</h2>
           <p className="contact-email">
-            <a href="mailto:diegoespinowork@gmail.com">
+            <a
+              href="mailto:diegoespinowork@gmail.com"
+              data-umami-event="email-click"
+            >
               diegoespinowork
               <wbr />
               @gmail.com
@@ -154,6 +158,7 @@ const Contact = () => {
               type="button"
               onClick={copyEmail}
               disabled={copyStatus === 'copying'}
+              data-umami-event="copy-email"
             >
               {copyStatus === 'success' ? (
                 <Check size={17} aria-hidden="true" />
@@ -167,6 +172,8 @@ const Contact = () => {
               href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume.pdf`}
               target="_blank"
               rel="noreferrer"
+              data-umami-event="resume-click"
+              data-umami-event-source="contact"
             >
               <ArrowDown size={17} aria-hidden="true" /> Download resume (PDF)
             </a>

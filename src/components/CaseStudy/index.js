@@ -331,7 +331,13 @@ export default function CaseStudy() {
             Discuss a senior/lead role
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
-          <a className="text-link" href={resumeUrl} download>
+          <a
+            className="text-link"
+            href={resumeUrl}
+            download
+            data-umami-event="resume-click"
+            data-umami-event-source="case-study"
+          >
             Download one-page resume
             <Download size={17} aria-hidden="true" />
           </a>

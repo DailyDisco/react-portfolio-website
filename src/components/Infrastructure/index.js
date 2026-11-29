@@ -75,6 +75,8 @@ export default function Infrastructure() {
               href="https://github.com/turboderp-org/exllamav3/pull/447"
               target="_blank"
               rel="noreferrer"
+              data-umami-event="oss-pr-click"
+              data-umami-event-pr="exllamav3-447"
             >
               <GitPullRequest size={17} aria-hidden="true" />
               Merged PR #447 <ArrowUpRight size={17} aria-hidden="true" />
@@ -104,6 +106,8 @@ export default function Infrastructure() {
               href="https://github.com/turboderp-org/exllamav3/pull/448"
               target="_blank"
               rel="noreferrer"
+              data-umami-event="oss-pr-click"
+              data-umami-event-pr="exllamav3-448"
             >
               <GitPullRequest size={17} aria-hidden="true" />
               Merged PR #448 <ArrowUpRight size={17} aria-hidden="true" />
@@ -132,6 +136,8 @@ export default function Infrastructure() {
               href="https://github.com/theroyallab/tabbyAPI/pull/493"
               target="_blank"
               rel="noreferrer"
+              data-umami-event="oss-pr-click"
+              data-umami-event-pr="tabbyapi-493"
             >
               <GitPullRequest size={17} aria-hidden="true" />
               Merged PR #493 <ArrowUpRight size={17} aria-hidden="true" />
@@ -183,7 +189,13 @@ export default function Infrastructure() {
               },
             ].map((pr) => (
               <li key={pr.url}>
-                <a href={pr.url} target="_blank" rel="noreferrer">
+                <a
+                  href={pr.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-umami-event="oss-pr-click"
+                  data-umami-event-pr={`${pr.repo.toLowerCase().replace(/\s+/g, '-')}-${pr.number.slice(1)}`}
+                >
                   <span className="open-pr-repo">
                     {pr.repo} {pr.number}
                   </span>

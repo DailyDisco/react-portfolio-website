@@ -259,6 +259,7 @@ export default function ServerExplorer({ fallback }) {
         <button
           type="button"
           aria-expanded={requested}
+          data-umami-event="explore-3d-toggle"
           onClick={() => {
             setRequested((value) => !value)
             setRenderer(requested ? 'static' : 'loading')

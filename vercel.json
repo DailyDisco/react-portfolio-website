@@ -4,6 +4,16 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/stats/script.js",
+      "destination": "https://umami.greenlightbase.com/script.js"
+    },
+    {
+      "source": "/stats/api/send",
+      "destination": "https://umami.greenlightbase.com/api/send"
+    }
+  ],
   "redirects": [
     { "source": "/blog", "destination": "/portfolio", "permanent": true },
     {
