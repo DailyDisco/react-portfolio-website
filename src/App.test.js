@@ -190,7 +190,7 @@ test('selected work shows the three featured projects and preserves the confiden
   ).toHaveAttribute('href', '/work/realtime-platform')
   expect(
     screen.getByAltText(
-      'Emmut maintenance worker management on desktop and mobile, using synthetic demo data.'
+      'Conceptual property network maquette with three ceramic buildings routed into a graphite dispatch hub.'
     )
   ).toBeVisible()
   expect(

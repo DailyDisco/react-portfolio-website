@@ -24,7 +24,7 @@ test('project controls update the nearby cover and destination while keeping all
   expect(product).toHaveAttribute('aria-pressed', 'true')
   expect(preview.getByRole('img')).toHaveAttribute(
     'src',
-    '/work/emmut-cover-desktop-mobile.webp'
+    '/work/emmut-cover-editorial.webp'
   )
   expect(
     preview.getByText('3 hours → 1 hour of daily admin work')
@@ -41,7 +41,7 @@ test('project controls update the nearby cover and destination while keeping all
   expect(cloud).toHaveAttribute('aria-pressed', 'true')
   expect(product).toHaveAttribute('aria-pressed', 'false')
   const cloudCover = preview.getByRole('img').getAttribute('src')
-  expect(cloudCover).not.toBe('/work/emmut-cover-desktop-mobile.webp')
+  expect(cloudCover).not.toBe('/work/emmut-cover-editorial.webp')
   expect(
     preview.getByText('7 production lead workflows migrated')
   ).toBeVisible()
@@ -73,6 +73,37 @@ test('project controls update the nearby cover and destination while keeping all
       within(work).getByRole('link', { name: `Open ${name} case study` })
     ).toBeVisible()
   }
+})
+
+test('hovering or focusing a home work card syncs the selected work preview', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>
+  )
+  const preview = within(
+    screen.getByRole('region', { name: 'Selected work preview' })
+  )
+  const work = screen.getByRole('region', {
+    name: 'A few things I’ve shipped.',
+  })
+
+  await user.hover(
+    within(work).getByRole('link', { name: 'Open AWS → Railway case study' })
+  )
+  expect(preview.getByRole('img')).toHaveAttribute(
+    'src',
+    '/work/migration-concept.webp'
+  )
+
+  within(work)
+    .getByRole('link', { name: 'Open Local inference case study' })
+    .focus()
+  expect(preview.getByRole('img')).toHaveAttribute(
+    'src',
+    '/work/inference-concept.webp'
+  )
 })
 
 test('the homepage keeps hiring evidence, deeper work, and contact actions immediately available', () => {
