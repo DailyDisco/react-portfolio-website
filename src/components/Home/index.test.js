@@ -138,7 +138,7 @@ test('the homepage keeps hiring evidence, deeper work, and contact actions immed
   }
   expect(
     within(portfolio).getAllByText(
-      '+18% cold prompts & 6.7× faster concurrent streaming merged upstream.'
+      '6-GPU benchmarks: +18% cold prompts & 6.7× concurrent streaming merged upstream.'
     )
   ).toHaveLength(1)
   for (const [name, slug] of [
