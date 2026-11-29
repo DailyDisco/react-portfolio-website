@@ -85,7 +85,7 @@ const streamViews = {
   contract: {
     tab: 'OpenAPI ↔ Unity CI gate',
     caption:
-      'CI generates the FastAPI OpenAPI schema and checks it against Unity C# call sites and models before merge, alongside Cognito and ElastiCache safeguards.',
+      'CI generates the FastAPI OpenAPI schema and checks it against Unity C# call sites and models before integration; Cognito safeguards and private ElastiCache subnets live in application code and Terraform.',
   },
 }
 
@@ -208,7 +208,7 @@ function StreamFigure() {
               </text>
 
               <text x="224" y="144" textAnchor="middle" className="contract-foot">
-                Catches API/client drift + enforces Cognito &amp; subnet boundaries
+                Catches cross-repo API/client drift in CI before integration
               </text>
             </svg>
             <p className="stream-caption">
