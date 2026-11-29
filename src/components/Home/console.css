@@ -149,8 +149,8 @@
   overflow: hidden;
   border: 1px solid var(--brand-edge);
   border-radius: var(--radius-image);
-  background: var(--brand-surface);
-  box-shadow: 0 12px 28px rgb(23 26 25 / 5%);
+  background: #f3f2ed;
+  box-shadow: 0 8px 22px rgb(23 26 25 / 4%);
 }
 .home-cover-picture img {
   display: block;

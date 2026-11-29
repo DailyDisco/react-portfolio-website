@@ -5,9 +5,9 @@ export const caseStudies = [
     category: 'Product engineering · Technical leadership',
     title: 'Emmut property management',
     cover: {
-      src: '/work/emmut-cover-desktop-mobile.webp',
-      alt: 'Emmut maintenance worker management on desktop and mobile, using synthetic demo data.',
-      caption: 'Actual Emmut components · synthetic demo data',
+      src: '/work/emmut-cover-editorial.webp',
+      alt: 'Conceptual property network maquette with three ceramic buildings routed into a graphite dispatch hub.',
+      caption: 'Property workflows · conceptual illustration',
     },
     cardTitle: 'Emmut',
     cardSummary:
@@ -200,7 +200,7 @@ export const caseStudies = [
     title: 'Local LLM inference and upstream fixes',
     cover: {
       src: '/work/inference-concept.webp',
-      alt: 'Conceptual stacked compute boards with graphite cooling fins and a cobalt processor.',
+      alt: 'Conceptual 8-card matte graphite GPU workstation connected by cobalt cable to a single-GPU sidecar tower.',
       caption: 'Local compute · conceptual illustration',
     },
     cardTitle: 'Local AI & open source',

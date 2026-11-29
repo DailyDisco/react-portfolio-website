@@ -118,6 +118,8 @@ export default function Home() {
                 key={item.slug}
                 data-selected={index === selected}
                 aria-labelledby={`home-${item.slug}-title`}
+                onMouseEnter={() => setSelected(index)}
+                onFocus={() => setSelected(index)}
               >
                 <h3 id={`home-${item.slug}-title`}>
                   <Link

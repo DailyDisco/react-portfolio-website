@@ -28,9 +28,7 @@ The local-inference case separately reports a Project Maya seven-RTX-3090 benchm
 
 ## New cover compositions
 
-`public/work/emmut-cover-desktop-mobile.webp` composes the audited desktop and mobile component captures with a quiet browser/device frame. Its UI is unchanged and its caption retains the synthetic-data label.
-
-`public/work/migration-concept.webp` and `inference-concept.webp` are original generated editorial illustrations in the chalk, graphite, cobalt and citron palette. They are labeled conceptual illustrations; their object counts are not architecture, current inventory, or benchmark evidence. The original migration map and six-GPU benchmark remain in detailed project views. See `work-art-prompts.md` for prompts, generation mode and export details.
+`public/work/emmut-cover-editorial.webp`, `public/work/migration-concept.webp`, and `public/work/inference-concept.webp` form a unified editorial triptych of warm-chalk industrial-design studio illustrations in the chalk (`#f3f2ed`), graphite (`#1e2120`), cobalt (`#364bff`), and citron (`#d8f36a`) palette. They are explicitly labeled conceptual illustrations; object counts and stylized cable routing are editorial representations rather than architecture schematics or hardware photos. The audited Emmut desktop and mobile UI captures (`emmut-maintenance-desktop.png` and `emmut-maintenance-mobile.png`), the AWS migration map, and the 9-GPU cluster explorer remain in the interactive project views and detail pages. See `work-art-prompts.md` for prompts, generation mode and export details.
 
 ## Brand surface and mascot
 
