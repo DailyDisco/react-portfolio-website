@@ -16,20 +16,21 @@ const DEFAULT_PALETTE = {
   edge: '#c5c9bd',
 }
 
-// A schematic: X arrays eight cards, Y is up, and +Z is the open front.
+// A schematic: primary 8x 3090 rig on the left, Proxmox A6000 sidecar on the right.
 export function createServerModel(palette = {}) {
   const colors = { ...DEFAULT_PALETTE, ...palette }
   const group = new Group()
-  group.name = 'eight-gpu-server-schematic'
+  group.name = 'nine-gpu-cluster-schematic'
   group.userData.schematic = true
-  group.userData.gpuCount = 8
+  group.userData.gpuCount = 9
+  group.userData.totalVramGiB = 240
 
   const geometries = new Map()
   const materials = new Set()
   const highlightedMaterials = []
   let disposed = false
 
-  function material(color, options = {}, highlightKey = null) {
+  function material(color, options = {}, highlightKeys = null) {
     const surface = new MeshStandardMaterial({
       color,
       roughness: 0.5,
@@ -37,10 +38,15 @@ export function createServerModel(palette = {}) {
       ...options,
     })
     materials.add(surface)
-    if (highlightKey) {
+    const keys = Array.isArray(highlightKeys)
+      ? highlightKeys
+      : highlightKeys
+        ? [highlightKeys]
+        : []
+    if (keys.length > 0) {
       highlightedMaterials.push({
         surface,
-        key: highlightKey,
+        keys,
         color: surface.color.clone(),
         emissive: surface.emissive.clone(),
         intensity: surface.emissiveIntensity,
@@ -86,13 +92,56 @@ export function createServerModel(palette = {}) {
     new Color(colors.ink).lerp(new Color(colors.accent), 0.17),
     { roughness: 0.76, metalness: 0.06 }
   )
-  const cardSurface = material(
-    new Color(colors.edge).lerp(new Color(colors.ink), 0.56),
+  const flashCardSurface = material(
+    new Color(colors.edge).lerp(new Color(colors.ink), 0.54),
     { metalness: 0.48, roughness: 0.42 },
-    'gpus'
+    ['gpus', 'flash']
   )
-  const cardAccent = material(colors.accent, { roughness: 0.4 }, 'gpus')
-  const processorSurface = material(colors.paper, { metalness: 0.46 }, 'gpus')
+  const inklingCardSurface = material(
+    new Color(colors.edge).lerp(new Color(colors.ink), 0.58),
+    { metalness: 0.48, roughness: 0.42 },
+    ['gpus', 'inkling']
+  )
+  const flashAccent = material(
+    colors.accent,
+    { roughness: 0.4 },
+    ['gpus', 'flash']
+  )
+  const inklingAccent = material(
+    new Color(colors.signal).lerp(new Color(colors.ink), 0.14),
+    { roughness: 0.42 },
+    ['gpus', 'inkling']
+  )
+  const flashProcessor = material(
+    colors.paper,
+    { metalness: 0.46 },
+    ['gpus', 'flash']
+  )
+  const inklingProcessor = material(
+    colors.paper,
+    { metalness: 0.46 },
+    ['gpus', 'inkling']
+  )
+  const a6000CardSurface = material(
+    new Color(colors.edge).lerp(new Color(colors.ink), 0.36),
+    { metalness: 0.58, roughness: 0.35 },
+    ['gpus', 'a6000']
+  )
+  const a6000Accent = material(
+    colors.accent,
+    { roughness: 0.38 },
+    ['gpus', 'a6000']
+  )
+  const a6000Processor = material(
+    colors.paper,
+    { metalness: 0.46 },
+    ['gpus', 'a6000']
+  )
+  const litellmSurface = material(
+    new Color(colors.accent).lerp(new Color(colors.signal), 0.25),
+    { roughness: 0.4, metalness: 0.2 },
+    ['gpus', 'a6000']
+  )
   const memorySurface = material(
     new Color(colors.signal).lerp(new Color(colors.ink), 0.3),
     { roughness: 0.55, metalness: 0.08 },
@@ -110,9 +159,14 @@ export function createServerModel(palette = {}) {
     'airflow'
   )
 
+  const primaryRig = new Group()
+  primaryRig.name = 'primary-3090-rig'
+  primaryRig.position.set(-0.78, 0, 0)
+  group.add(primaryRig)
+
   const chassis = new Group()
   chassis.name = 'open-frame-chassis'
-  group.add(chassis)
+  primaryRig.add(chassis)
   roundedBox(
     chassis,
     'base-tray',
@@ -162,7 +216,7 @@ export function createServerModel(palette = {}) {
   const hostBoard = new Group()
   hostBoard.name = 'host-board'
   hostBoard.position.y = -0.79
-  group.add(hostBoard)
+  primaryRig.add(hostBoard)
   roundedBox(
     hostBoard,
     'main-board',
@@ -200,14 +254,21 @@ export function createServerModel(palette = {}) {
     )
   }
 
-  // Each complete card is a distinct group; no extra plates imply extra GPUs.
+  // Cards 1-4 run TabbyAPI/ExLlamaV3 (Flash-Next); cards 5-8 run 2x vLLM Inkling.
   const gpuGroups = []
   for (let index = 0; index < 8; index += 1) {
+    const isFlashLane = index < 4
+    const lane = isFlashLane ? 'flash' : 'inkling'
+    const cardBody = isFlashLane ? flashCardSurface : inklingCardSurface
+    const cardSpine = isFlashLane ? flashAccent : inklingAccent
+    const cardDie = isFlashLane ? flashProcessor : inklingProcessor
+
     const card = new Group()
     card.name = `gpu-${index + 1}`
     card.userData.part = 'gpus'
+    card.userData.lane = lane
     card.userData.index = index
-    group.add(card)
+    primaryRig.add(card)
     gpuGroups.push(card)
 
     roundedBox(
@@ -215,7 +276,7 @@ export function createServerModel(palette = {}) {
       'cooling-plate',
       [0.17, 1.36, 1.79],
       [0, 0, 0],
-      cardSurface,
+      cardBody,
       0.045
     )
     roundedBox(
@@ -231,7 +292,7 @@ export function createServerModel(palette = {}) {
       'front-spine',
       [0.2, 1.37, 0.09],
       [0, 0, 0.866],
-      cardAccent,
+      cardSpine,
       0.025
     )
     roundedBox(
@@ -263,7 +324,7 @@ export function createServerModel(palette = {}) {
       'processor-lid',
       [0.025, 0.31, 0.34],
       [0.18, 0.04, -0.07],
-      processorSurface,
+      cardDie,
       0.016
     )
 
@@ -303,7 +364,7 @@ export function createServerModel(palette = {}) {
   const airflow = new Group()
   airflow.name = 'airflow-assembly'
   airflow.userData.part = 'airflow'
-  group.add(airflow)
+  primaryRig.add(airflow)
   const fanRing = geometry(
     'fan-ring',
     () => new TorusGeometry(0.325, 0.044, 8, 32)
@@ -346,7 +407,7 @@ export function createServerModel(palette = {}) {
   // The shallow rear crown leaves the front and card tops open for inspection.
   const cover = new Group()
   cover.name = 'removable-cover'
-  group.add(cover)
+  primaryRig.add(cover)
   roundedBox(
     cover,
     'rear-crown',
@@ -376,6 +437,146 @@ export function createServerModel(palette = {}) {
     )
   }
 
+  // Sidecar Proxmox host holding the 9th GPU (RTX A6000, 48 GiB).
+  const a6000Node = new Group()
+  a6000Node.name = 'proxmox-a6000-node'
+  a6000Node.userData.part = 'gpus'
+  a6000Node.userData.lane = 'a6000'
+  a6000Node.position.set(2.25, 0, 0)
+  group.add(a6000Node)
+
+  roundedBox(
+    a6000Node,
+    'a6000-base',
+    [1.12, 0.2, 2.24],
+    [0, -1.015, 0],
+    graphite,
+    0.07
+  )
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      roundedBox(
+        a6000Node,
+        'a6000-foot',
+        [0.3, 0.14, 0.34],
+        [side * 0.36, -1.165, end * 0.78],
+        rubber,
+        0.045
+      )
+    }
+  }
+  roundedBox(
+    a6000Node,
+    'a6000-board',
+    [0.86, 0.075, 1.82],
+    [0, -0.79, 0],
+    circuit,
+    0.035
+  )
+  roundedBox(
+    a6000Node,
+    'a6000-slot',
+    [0.14, 0.12, 1.45],
+    [0, -0.715, 0.1],
+    graphite,
+    0.018
+  )
+
+  const a6000Card = new Group()
+  a6000Card.name = 'gpu-9-a6000'
+  a6000Card.userData.part = 'gpus'
+  a6000Card.userData.lane = 'a6000'
+  a6000Card.userData.index = 8
+  a6000Node.add(a6000Card)
+
+  roundedBox(
+    a6000Card,
+    'a6000-shroud',
+    [0.24, 1.38, 1.82],
+    [0, 0, 0],
+    a6000CardSurface,
+    0.05
+  )
+  roundedBox(
+    a6000Card,
+    'a6000-spine',
+    [0.26, 1.39, 0.1],
+    [0, 0, 0.875],
+    a6000Accent,
+    0.028
+  )
+  roundedBox(
+    a6000Card,
+    'a6000-status-inlay',
+    [0.09, 0.22, 0.02],
+    [0, 0.37, 0.935],
+    signalSurface,
+    0.008
+  )
+  roundedBox(
+    a6000Card,
+    'a6000-processor-package',
+    [0.06, 0.5, 0.52],
+    [0.165, 0.04, -0.06],
+    graphite,
+    0.025
+  )
+  roundedBox(
+    a6000Card,
+    'a6000-processor-lid',
+    [0.025, 0.34, 0.36],
+    [0.205, 0.04, -0.06],
+    a6000Processor,
+    0.016
+  )
+  for (const row of [-1, 1]) {
+    for (let chip = 0; chip < 3; chip += 1) {
+      const memory = roundedBox(
+        a6000Card,
+        'a6000-memory-chip',
+        [0.045, 0.14, 0.2],
+        [0.17, row * 0.39, -0.43 + chip * 0.36],
+        memorySurface,
+        0.012
+      )
+      memory.userData.part = 'memory'
+    }
+  }
+
+  const a6000Cover = new Group()
+  a6000Cover.name = 'a6000-removable-shroud'
+  a6000Node.add(a6000Cover)
+  roundedBox(
+    a6000Cover,
+    'a6000-crown',
+    [1.06, 0.14, 1.48],
+    [0, 0, -0.14],
+    graphite,
+    0.055
+  )
+
+  const litellmLink = new Group()
+  litellmLink.name = 'litellm-interconnect'
+  litellmLink.userData.part = 'gpus'
+  litellmLink.userData.lane = 'a6000'
+  group.add(litellmLink)
+  roundedBox(
+    litellmLink,
+    'litellm-conduit',
+    [0.84, 0.065, 0.16],
+    [1.38, -0.94, 0],
+    litellmSurface,
+    0.02
+  )
+  roundedBox(
+    litellmLink,
+    'litellm-hub',
+    [0.28, 0.22, 0.38],
+    [1.38, -0.82, 0],
+    litellmSurface,
+    0.04
+  )
+
   function setExploded(amount) {
     if (disposed) return
     const progress = Number.isFinite(amount)
@@ -392,24 +593,29 @@ export function createServerModel(palette = {}) {
     })
     airflow.position.z = -progress * 0.24
     hostBoard.position.y = -0.79 + progress * 0.07
+    a6000Node.position.x = 2.25 + progress * 0.35
+    a6000Cover.position.set(0, 0.85 + progress * 0.72, -progress * 0.1)
+    a6000Card.position.set(0, 0.04 + progress * 0.35, 0.045 + progress * 0.48)
     group.updateMatrixWorld(true)
   }
 
   function setHighlight(key) {
     if (disposed) return
     highlightedMaterials.forEach(
-      ({ surface, key: part, color, emissive, intensity }) => {
-        const selected = part === key
-        const highlight = new Color(
-          part === 'gpus' ? colors.accent : colors.signal
-        )
+      ({ surface, keys, color, emissive, intensity }) => {
+        const selected = keys.includes(key)
+        const useSignal =
+          key === 'inkling' ||
+          keys.includes('memory') ||
+          keys.includes('airflow')
+        const highlight = new Color(useSignal ? colors.signal : colors.accent)
         surface.color.copy(color)
         surface.emissive.copy(emissive)
         surface.emissiveIntensity = intensity
         if (selected) {
-          surface.color.lerp(highlight, part === 'gpus' ? 0.32 : 0.48)
+          surface.color.lerp(highlight, useSignal ? 0.44 : 0.34)
           surface.emissive.copy(highlight)
-          surface.emissiveIntensity = 0.2
+          surface.emissiveIntensity = 0.24
         }
       }
     )

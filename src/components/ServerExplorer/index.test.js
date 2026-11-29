@@ -52,6 +52,7 @@ beforeEach(() => {
       'setHighlight',
       'setActive',
       'setReducedMotion',
+      'pick',
       'dispose',
     ].map((name) => [name, jest.fn()])
   )
@@ -99,8 +100,19 @@ test('3D is opt-in and native controls expose rotation, chassis and hardware exp
     'true'
   )
   expect(scene.setExploded).toHaveBeenLastCalledWith(true)
+  await user.click(screen.getByRole('button', { name: 'Flash-Next' }))
+  expect(
+    screen.getByText('4 × RTX 3090 · TabbyAPI + ExLlamaV3.')
+  ).toBeVisible()
+  expect(scene.setHighlight).toHaveBeenLastCalledWith('flash')
+  await user.click(screen.getByRole('button', { name: '2× Inkling' }))
+  expect(screen.getByText('4 × RTX 3090 · vLLM dual pool.')).toBeVisible()
+  expect(scene.setHighlight).toHaveBeenLastCalledWith('inkling')
+  await user.click(screen.getByRole('button', { name: 'A6000 (48G)' }))
+  expect(screen.getByText('1 × RTX A6000 · vLLM on Proxmox.')).toBeVisible()
+  expect(scene.setHighlight).toHaveBeenLastCalledWith('a6000')
   await user.click(screen.getByRole('button', { name: 'Memory' }))
-  expect(screen.getByText('192 GiB combined.')).toBeVisible()
+  expect(screen.getByText('240 GiB combined.')).toBeVisible()
   expect(scene.setHighlight).toHaveBeenLastCalledWith('memory')
   await user.click(screen.getByRole('button', { name: 'Airflow' }))
   expect(
@@ -117,11 +129,23 @@ test('3D is opt-in and native controls expose rotation, chassis and hardware exp
   )
   expect(scene.dispose).toHaveBeenCalledTimes(1)
   expect(
-    screen.queryByRole('img', { name: /Interactive schematic/, hidden: true })
+    screen.queryByRole('img', { name: /Interactive 3D schematic/, hidden: true })
   ).not.toBeInTheDocument()
   expect(
     screen.getByRole('img', { name: 'Eight-GPU static schematic' })
   ).toBeVisible()
+})
+
+test('clicking a GPU lane in the 3D viewport highlights that lane', async () => {
+  const user = userEvent.setup()
+  mount()
+  await activate(user)
+  scene.pick.mockReturnValueOnce('a6000')
+  const canvas = screen.getByRole('img', { name: /Interactive 3D schematic/ })
+  await user.click(canvas)
+  expect(scene.pick).toHaveBeenCalledTimes(1)
+  expect(scene.setHighlight).toHaveBeenLastCalledWith('a6000')
+  expect(screen.getByText('1 × RTX A6000 · vLLM on Proxmox.')).toBeVisible()
 })
 
 test('unsupported browser APIs retain the static schematic and readable hardware notes', async () => {
@@ -136,7 +160,7 @@ test('unsupported browser APIs retain the static schematic and readable hardware
   ).toBeVisible()
   expect(screen.getByRole('button', { name: 'Rotate left' })).toBeDisabled()
   await user.click(screen.getByRole('button', { name: 'Memory' }))
-  expect(screen.getByText('192 GiB combined.')).toBeVisible()
+  expect(screen.getByText('240 GiB combined.')).toBeVisible()
 })
 
 test('a WebGL initialization failure leaves a usable static fallback', async () => {

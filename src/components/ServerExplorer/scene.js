@@ -9,8 +9,10 @@ import {
   PCFShadowMap,
   PlaneGeometry,
   PMREMGenerator,
+  Raycaster,
   Scene,
   SRGBColorSpace,
+  Vector2,
   WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -58,10 +60,10 @@ function initializeScene(renderer, canvas, options) {
   key.position.set(-4, 7, 5)
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
-  key.shadow.camera.left = -4
-  key.shadow.camera.right = 4
-  key.shadow.camera.top = 4
-  key.shadow.camera.bottom = -4
+  key.shadow.camera.left = -5.2
+  key.shadow.camera.right = 5.2
+  key.shadow.camera.top = 4.5
+  key.shadow.camera.bottom = -4.5
   key.shadow.bias = -0.0003
   key.shadow.normalBias = 0.025
   key.shadow.radius = 3
@@ -78,7 +80,7 @@ function initializeScene(renderer, canvas, options) {
   shadowContext.fillStyle = gradient
   shadowContext.fillRect(0, 0, 64, 64)
   const shadowTexture = new CanvasTexture(shadowCanvas)
-  const floorGeometry = new PlaneGeometry(6, 4)
+  const floorGeometry = new PlaneGeometry(8.5, 4.6)
   const floorMaterial = new MeshBasicMaterial({
     map: shadowTexture,
     transparent: true,
@@ -101,10 +103,12 @@ function initializeScene(renderer, canvas, options) {
   let rotation = ((options.rotation || 0) * Math.PI) / 180
   let exploded = options.exploded ? 1 : 0
   const target = { rotation, exploded }
+  const raycaster = new Raycaster()
+  const pointer = new Vector2()
   model.setHighlight(options.highlight || 'gpus')
 
   function frameModel() {
-    const halfHeight = Math.max(2.45 + exploded * 0.55, 3.2 / viewportAspect)
+    const halfHeight = Math.max(2.75 + exploded * 0.55, 4.2 / viewportAspect)
     camera.left = -halfHeight * viewportAspect
     camera.right = halfHeight * viewportAspect
     camera.top = halfHeight
@@ -206,6 +210,26 @@ function initializeScene(renderer, canvas, options) {
         if (transition) transition = { rotation, exploded, start: null }
         requestRender()
       }
+    },
+    pick(clientX, clientY) {
+      if (disposed || contextLost) return null
+      const rect = canvas.getBoundingClientRect()
+      if (!rect.width || !rect.height) return null
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hits = raycaster.intersectObjects(model.group.children, true)
+      for (const hit of hits) {
+        let node = hit.object
+        while (node && node !== model.group) {
+          if (node.userData?.part === 'airflow') return 'airflow'
+          if (node.userData?.part === 'memory') return 'memory'
+          if (node.userData?.lane) return node.userData.lane
+          if (node.userData?.part) return node.userData.part
+          node = node.parent
+        }
+      }
+      return null
     },
     dispose() {
       if (disposed) return

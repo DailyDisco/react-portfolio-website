@@ -8,6 +8,9 @@
   touch-action: pan-y;
   user-select: none;
 }
+.server-explorer[data-active='true'] .server-explorer-viewport {
+  height: 280px;
+}
 .server-explorer[data-renderer='webgl'] .server-explorer-viewport {
   cursor: grab;
 }
@@ -113,4 +116,14 @@
 .server-explorer-detail strong {
   color: var(--brand-display-ink, #f3f2ed);
   font-weight: 600;
+}
+@media (max-width: 600px) {
+  .server-explorer[data-active='true'] .server-explorer-viewport {
+    height: 230px;
+  }
+}
+@media (max-width: 480px) {
+  .server-explorer-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

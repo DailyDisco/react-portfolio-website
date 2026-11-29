@@ -48,40 +48,73 @@
   line-height: 1.7;
   color: var(--brand-display-muted);
 }
+.figure-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.figure-toggle button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--brand-display-line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--brand-display-muted);
+  font: 600 0.8125rem/1.4 var(--font);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.figure-toggle button:hover {
+  border-color: var(--brand-display-muted);
+  color: var(--brand-display-ink);
+  background: var(--brand-display-raised);
+}
+.figure-toggle button[aria-pressed='true'] {
+  border-color: var(--brand-signal);
+  background: var(--brand-signal);
+  color: var(--brand-display);
+}
+.figure-toggle button:focus-visible {
+  outline: 3px solid var(--brand-signal);
+  outline-offset: 3px;
+}
 .comparison-bars {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   margin-top: 28px;
 }
 .comparison-bars > div {
   display: grid;
-  grid-template-columns: 45px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 15px;
+  gap: 14px;
   font-size: 0.875rem;
   color: var(--brand-display-muted);
 }
 .comparison-track {
   position: relative;
-  height: 26px;
-  display: flex;
-  align-items: center;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(var(--brand-display-muted-rgb), 0.14);
+  overflow: hidden;
 }
 .comparison-track > div {
-  position: absolute;
+  position: relative;
   height: 100%;
   background: var(--brand-display-muted);
   border-radius: 999px;
+  transition: width 260ms ease;
 }
 .comparison-bars > div:last-child .comparison-track > div {
   background: var(--gold);
 }
-.comparison-track strong {
-  position: relative;
-  z-index: 1;
-  margin-left: 8px;
-  color: var(--brand-display);
+.comparison-bars > div > strong {
+  color: var(--brand-display-ink);
   font: 600 0.875rem var(--mono);
+  text-align: right;
   white-space: nowrap;
 }
 .migration-journey {
@@ -213,32 +246,24 @@
   .comparison-bars > div {
     gap: 10px;
   }
-  .comparison-track strong {
-    font-size: 0.875rem;
-    margin-left: 5px;
-  }
 }
 @media (max-width: 420px) {
   .comparison-bars > div {
-    align-items: end;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px;
   }
-  .comparison-track {
-    height: 38px;
-    align-items: flex-start;
-  }
-  .comparison-track > div {
-    bottom: 0;
-    height: 16px;
-  }
-  .comparison-track strong {
-    margin-left: 0;
-    color: var(--ink);
-    font-size: 0.875rem;
-    line-height: 1.3;
+  .comparison-bars > div > strong {
+    font-size: 0.8125rem;
   }
   .benchmark-result {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure-toggle button,
+  .comparison-track > div {
+    transition: none;
   }
 }
