@@ -57,6 +57,65 @@ export default function Portfolio() {
           Engineering details <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       </aside>
+      <section
+        className="page-panel additional-systems"
+        aria-labelledby="additional-systems-heading"
+      >
+        <div className="additional-systems-heading">
+          <p className="eyebrow">MORE SHIPPED SYSTEMS</p>
+          <h2 id="additional-systems-heading">
+            Open-source starter &amp; applied AI.
+          </h2>
+        </div>
+        <div className="additional-systems-grid">
+          <article className="additional-system-card">
+            <p className="additional-system-kicker">Open-source code sample</p>
+            <h3>React &amp; Go SaaS Starter</h3>
+            <p>
+              Public React/TypeScript and Go/Chi workspace with tenant-scoped
+              authorization, Stripe billing, PostgreSQL-backed background jobs,
+              and integration tests.
+            </p>
+            <TechStack
+              items={['React', 'TypeScript', 'Go', 'PostgreSQL']}
+              label="React and Go starter technologies"
+              className="additional-system-stack"
+              compact
+            />
+            <div className="additional-system-footer">
+              <a
+                href="https://github.com/DailyDisco/react-golang-starter-kit"
+                target="_blank"
+                rel="noreferrer"
+                data-umami-event="portfolio-starter-click"
+              >
+                Inspect repository{' '}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            </div>
+          </article>
+          <article className="additional-system-card">
+            <p className="additional-system-kicker">
+              Technical lead · 5 developers
+            </p>
+            <h3>CM Data Truck Damage Estimator</h3>
+            <p>
+              Led five developers building a commercial truck repair estimator.
+              Designed the Node.js API and built the React/Next.js frontend with
+              Gemini image analysis and VIN extraction.
+            </p>
+            <TechStack
+              items={['Next.js', 'React', 'Node.js', 'TypeScript']}
+              label="CM Data estimator technologies"
+              className="additional-system-stack"
+              compact
+            />
+            <p className="additional-system-meta">
+              Client production product · DFW Software Consulting
+            </p>
+          </article>
+        </div>
+      </section>
       <NextChapter
         to="/infrastructure"
         title="Go under the hood"

@@ -135,8 +135,9 @@ const Contact = () => {
         <p className="eyebrow">Contact</p>
         <h1 id="contact-heading">Let’s talk.</h1>
         <p>
-          Open to senior and lead full-stack roles. Tell me about your team, the
-          product, and where you need ownership.
+          Open to full-time senior, staff, and lead full-stack or AI
+          infrastructure roles (Dallas-Fort Worth or remote). Tell me about your
+          team, the product, and where you need technical ownership.
         </p>
       </header>
       <div className="contact-grid">
@@ -176,6 +177,17 @@ const Contact = () => {
               data-umami-event-source="contact"
             >
               <ArrowDown size={17} aria-hidden="true" /> Download resume (PDF)
+            </a>
+            <a
+              className="text-link"
+              href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume_Detailed.pdf`}
+              target="_blank"
+              rel="noreferrer"
+              data-umami-event="resume-click"
+              data-umami-event-source="contact-detailed"
+            >
+              <ArrowDown size={17} aria-hidden="true" /> Detailed resume (2-page
+              PDF)
             </a>
           </div>
           <p

@@ -211,6 +211,44 @@
   color: var(--ink);
   font-weight: 400;
 }
+.stream-contract {
+  margin-top: 26px;
+}
+.stream-contract svg {
+  width: 100%;
+  display: block;
+}
+.stream-contract rect {
+  fill: var(--brand-display-raised);
+  stroke: var(--brand-diagram);
+  stroke-width: 1.4;
+}
+.stream-contract rect.contract-gate {
+  stroke: var(--gold);
+}
+.stream-contract .contract-title {
+  fill: var(--ink);
+  font: 600 14px var(--font);
+}
+.stream-contract .contract-gate-title {
+  fill: var(--gold);
+  font: 600 14px var(--mono);
+}
+.stream-contract .contract-sub {
+  fill: var(--brand-display-muted);
+  font: 11px var(--mono);
+}
+.stream-contract .contract-arrow {
+  stroke: var(--gold);
+  stroke-width: 1.7;
+}
+.stream-contract .contract-tip {
+  fill: var(--gold);
+}
+.stream-contract .contract-foot {
+  fill: var(--brand-display-muted);
+  font: 11px var(--mono);
+}
 .benchmark-result {
   display: flex;
   align-items: center;

@@ -194,6 +194,12 @@ test('selected work shows the three featured projects and preserves the confiden
     )
   ).toBeVisible()
   expect(
+    screen.getByRole('heading', { name: 'React & Go SaaS Starter' })
+  ).toBeVisible()
+  expect(
+    screen.getByRole('heading', { name: 'CM Data Truck Damage Estimator' })
+  ).toBeVisible()
+  expect(
     screen.queryByText('Testing MetaMask Connection')
   ).not.toBeInTheDocument()
   expect(screen.queryByText('More things I’ve built')).not.toBeInTheDocument()

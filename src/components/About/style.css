@@ -251,7 +251,14 @@
   font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.5;
-  margin: 0 0 3px;
+  margin: 0 0 4px;
+}
+
+.about-page .experience-intro {
+  color: var(--brand-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: 0 0 8px;
 }
 
 .about-page .experience-panel > div {
