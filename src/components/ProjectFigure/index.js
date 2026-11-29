@@ -76,46 +76,150 @@ function MigrationFigure() {
   )
 }
 
+const streamViews = {
+  stream: {
+    tab: 'Resumable SSE stream',
+    caption:
+      'Redis-backed state and resumable server-sent events, with channel authorization and bounded queues.',
+  },
+  contract: {
+    tab: 'OpenAPI ↔ Unity CI gate',
+    caption:
+      'CI generates the FastAPI OpenAPI schema and checks it against Unity C# call sites and models before merge, alongside Cognito and ElastiCache safeguards.',
+  },
+}
+
 function StreamFigure() {
+  const [view, setView] = useState('stream')
+  const activeView = streamViews[view]
+
   return (
     <figure className="project-figure stream-figure">
       <div className="figure-heading">
-        <span>Resumable event delivery</span>
+        <span>
+          {view === 'stream'
+            ? 'Resumable event delivery'
+            : 'Cross-repo contract verification'}
+        </span>
         <span>Conceptual view</span>
       </div>
-      <div className="stream-sequence" aria-hidden="true">
-        <svg viewBox="0 0 440 150">
-          <path className="stream-line" d="M20 45H176M266 45H420" />
-          <path
-            className="stream-recovery"
-            d="M176 45C176 115 266 115 266 45"
-          />
-          {[35, 83, 131, 290, 338, 386].map((x) => (
-            <g key={x}>
-              <rect x={x} y="35" width="20" height="20" rx="3" />
-              <path d={`M${x + 5} 45h10`} />
-            </g>
-          ))}
-          <path className="stream-gap" d="M196 32l16 26m-16 0l16-26" />
-          <text x="218" y="133" textAnchor="middle">
-            resume
-          </text>
-        </svg>
-        <div>
-          <span>Connected</span>
-          <span>Interrupted</span>
-          <span>Recovered</span>
-        </div>
+      <div
+        className="figure-toggle"
+        role="group"
+        aria-label="Choose a realtime architecture view"
+      >
+        {Object.entries(streamViews).map(([key, item]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={view === key}
+            onClick={() => setView(key)}
+          >
+            {item.tab}
+          </button>
+        ))}
       </div>
-      <p className="stream-caption">
-        Shared state. Scoped access.
-        <br />
-        <strong>A way back after a disconnect.</strong>
-      </p>
-      <figcaption>
-        Redis-backed state and resumable server-sent events, with channel
-        authorization and bounded queues.
-      </figcaption>
+      <div aria-live="polite" aria-atomic="true">
+        {view === 'stream' ? (
+          <>
+            <div className="stream-sequence" aria-hidden="true">
+              <svg viewBox="0 0 440 150">
+                <path className="stream-line" d="M20 45H176M266 45H420" />
+                <path
+                  className="stream-recovery"
+                  d="M176 45C176 115 266 115 266 45"
+                />
+                {[35, 83, 131, 290, 338, 386].map((x) => (
+                  <g key={x}>
+                    <rect x={x} y="35" width="20" height="20" rx="3" />
+                    <path d={`M${x + 5} 45h10`} />
+                  </g>
+                ))}
+                <path className="stream-gap" d="M196 32l16 26m-16 0l16-26" />
+                <text x="218" y="133" textAnchor="middle">
+                  resume
+                </text>
+              </svg>
+              <div>
+                <span>Connected</span>
+                <span>Interrupted</span>
+                <span>Recovered</span>
+              </div>
+            </div>
+            <p className="stream-caption">
+              Shared state. Scoped access.
+              <br />
+              <strong>A way back after a disconnect.</strong>
+            </p>
+          </>
+        ) : (
+          <div className="stream-contract">
+            <svg viewBox="0 0 440 165" aria-hidden="true">
+              <rect x="14" y="34" width="118" height="70" rx="8" />
+              <text x="73" y="65" textAnchor="middle" className="contract-title">
+                FastAPI
+              </text>
+              <text x="73" y="86" textAnchor="middle" className="contract-sub">
+                OpenAPI schema
+              </text>
+
+              <path d="M132 69h36" className="contract-arrow" />
+              <polygon points="164,64 173,69 164,74" className="contract-tip" />
+
+              <rect
+                x="173"
+                y="26"
+                width="102"
+                height="86"
+                rx="8"
+                className="contract-gate"
+              />
+              <text
+                x="224"
+                y="62"
+                textAnchor="middle"
+                className="contract-gate-title"
+              >
+                CI Diff
+              </text>
+              <text
+                x="224"
+                y="84"
+                textAnchor="middle"
+                className="contract-sub"
+              >
+                Contract gate
+              </text>
+
+              <path d="M275 69h36" className="contract-arrow" />
+              <polygon points="307,64 316,69 307,74" className="contract-tip" />
+
+              <rect x="316" y="34" width="110" height="70" rx="8" />
+              <text
+                x="371"
+                y="65"
+                textAnchor="middle"
+                className="contract-title"
+              >
+                Unity C#
+              </text>
+              <text x="371" y="86" textAnchor="middle" className="contract-sub">
+                Calls &amp; models
+              </text>
+
+              <text x="224" y="144" textAnchor="middle" className="contract-foot">
+                Catches API/client drift + enforces Cognito &amp; subnet boundaries
+              </text>
+            </svg>
+            <p className="stream-caption">
+              Schema-checked integration.
+              <br />
+              <strong>Client and API stay locked in sync.</strong>
+            </p>
+          </div>
+        )}
+      </div>
+      <figcaption>{activeView.caption}</figcaption>
     </figure>
   )
 }
@@ -124,7 +228,7 @@ const inferenceBenchmarks = {
   cold: {
     tab: 'PR #447 · Cold prompts',
     heading: 'ExLlamaV3 PR #447',
-    scope: '6 × RTX 3090',
+    scope: '6 × RTX 3090 benchmark · now 9 GPUs / 240 GiB',
     value: '+18',
     unit: '%',
     label: ['cold prompt', 'throughput'],
@@ -136,7 +240,7 @@ const inferenceBenchmarks = {
   fair: {
     tab: 'PR #448 · Concurrent stream',
     heading: 'ExLlamaV3 PR #448',
-    scope: '6 × RTX 3090 · 33K ingest',
+    scope: '6 × RTX 3090 benchmark · 33K ingest',
     value: '6.7',
     unit: '×',
     label: ['concurrent stream', 'speed under load'],

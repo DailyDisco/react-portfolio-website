@@ -37,11 +37,11 @@ export const caseStudies = [
       { value: '4', label: 'developers on the team' },
     ],
     challenge:
-      'Emmut Properties needed to replace legacy software while supporting the daily work of managing more than 1,000 units. Invoicing, financial calculations, and reporting consumed hours of staff time. The replacement needed to make those workflows easier and keep operational tasks dependable.',
+      'Emmut Properties needed to replace legacy SQL Server property software with a modern PostgreSQL and Prisma architecture while supporting daily management of more than 1,000 units. Invoicing, financial calculations, and reporting consumed hours of staff time. The replacement needed to make those workflows easier and keep operational tasks dependable.',
     approach: [
       {
         title: 'Architecture and releases',
-        body: 'Working with a four-developer team at DFW Software Consulting, I led architecture, schema design, and releases. We built the platform with Next.js, TypeScript, PostgreSQL, and Prisma, connecting staff workflows to a shared data model.',
+        body: 'Working with a four-developer team at DFW Software Consulting, I led architecture, releases, and schema design migrating legacy SQL Server workflows to Next.js, TypeScript, PostgreSQL, and Prisma around a shared operational model.',
       },
       {
         title: 'Invoicing and reporting automation',

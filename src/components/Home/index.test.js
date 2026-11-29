@@ -117,7 +117,9 @@ test('the homepage keeps hiring evidence, deeper work, and contact actions immed
     name: 'Digital Diego portfolio',
   })
   expect(
-    within(portfolio).getByText('Full-stack engineer & technical lead.')
+    within(portfolio).getByText(
+      'Full-stack technical lead & AI systems engineer.'
+    )
   ).toBeVisible()
   expect(
     within(portfolio).getByText(/Open to senior & lead roles/)
@@ -136,7 +138,7 @@ test('the homepage keeps hiring evidence, deeper work, and contact actions immed
   }
   expect(
     within(portfolio).getAllByText(
-      'Six-GPU benchmarks: +18% cold prompts; 3.7 → 24.8 tok/s under load.'
+      '+18% cold prompts & 6.7× faster concurrent streaming merged upstream.'
     )
   ).toHaveLength(1)
   for (const [name, slug] of [
@@ -162,6 +164,15 @@ test('the homepage keeps hiring evidence, deeper work, and contact actions immed
   expect(
     within(portfolio).getByRole('link', { name: /Download resume/ })
   ).toHaveAttribute('href', '/resume/Diego_Espino_Resume.pdf')
+  const endorsement = within(portfolio).getByRole('complementary', {
+    name: 'Engineering endorsement',
+  })
+  expect(
+    within(endorsement).getByText(/Jeremy Ashley · CTO, DFW Software Consulting/)
+  ).toBeVisible()
+  expect(
+    within(endorsement).getByRole('link', { name: /All recommendations/ })
+  ).toHaveAttribute('href', '/about#about-recommendations-heading')
   const contact = within(screen.getByRole('contentinfo'))
   expect(contact.getByRole('link', { name: 'Email' })).toHaveAttribute(
     'href',

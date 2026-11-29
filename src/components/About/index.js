@@ -107,9 +107,10 @@ export default function About() {
               <h2>Hands-on, even when I’m leading.</h2>
             </div>
             <p>
-              I run Lumara Technologies and contract with DFW Software
-              Consulting and Craft Digital. My work spans Emmut’s property
-              platform, lead intake and reporting for Joshua Tree Experts, and
+              I contract with DFW Software Consulting and Craft Digital while
+              leading independent engagements through Lumara Technologies. My
+              work spans Emmut’s property platform, CM Data’s truck damage
+              estimator, lead intake and reporting for Joshua Tree Experts, and
               confidential mixed reality services.
             </p>
             <p>
@@ -146,25 +147,29 @@ export default function About() {
             className="experience-panel"
             aria-labelledby="current-roles-heading"
           >
-            <h2 id="current-roles-heading">Current roles</h2>
+            <h2 id="current-roles-heading">Experience &amp; engagements</h2>
+            <p className="experience-intro">
+              Contract engineering engagements alongside full-time senior/lead
+              role search.
+            </p>
             <div>
               <h3>DFW Software Consulting</h3>
-              <p>Full Stack Engineer</p>
+              <p>Full Stack Engineer (Contract · Technical Lead)</p>
               <span>March 2025 - Present</span>
             </div>
             <div>
               <h3>Craft Digital</h3>
-              <p>Full Stack Engineer</p>
+              <p>Full Stack Engineer (Contract)</p>
               <span>July 2026 - Present</span>
             </div>
             <div>
               <h3>Lumara Technologies</h3>
-              <p>Founder · Independent client engagements</p>
+              <p>Founder &amp; Principal Engineer (Independent LLC)</p>
               <span>Founded 2025 · Consulting since 2021</span>
             </div>
             <div>
               <h3>Games For Love</h3>
-              <p>Volunteer Full Stack Web Developer</p>
+              <p>Volunteer Full Stack Web Developer (Volunteer)</p>
               <span>September 2025 - Present</span>
             </div>
           </aside>

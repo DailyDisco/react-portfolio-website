@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDownRight,
@@ -8,6 +8,7 @@ import {
   MapPin,
   Download,
   PanelsTopLeft,
+  Quote,
   Workflow,
 } from 'lucide-react'
 import { getCaseStudy } from '../../data/caseStudies'
@@ -41,9 +42,10 @@ const projects = [
     label: 'Systems',
     icon: Cpu,
     name: 'Local inference',
-    description: 'ExLlamaV3 & TabbyAPI.',
+    description: '9 GPUs (240 GiB) · ExLlamaV3 & TabbyAPI.',
     metric: '3 merged fixes',
-    metricCaption: 'Six-GPU benchmarks: +18% cold prompts; 3.7 → 24.8 tok/s under load.',
+    metricCaption:
+      '+18% cold prompts & 6.7× faster concurrent streaming merged upstream.',
   },
 ]
 
@@ -54,6 +56,18 @@ export default function Home() {
   const project = projects[selected]
   const study = getCaseStudy(project.slug)
   const cover = study.cover || study.visual
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.Image !== 'function')
+      return
+    projects.forEach((item) => {
+      const target = getCaseStudy(item.slug)
+      const asset = target?.cover || target?.visual
+      if (!asset?.src) return
+      const preload = new window.Image()
+      preload.src = asset.src
+    })
+  }, [])
 
   return (
     <div
@@ -68,9 +82,12 @@ export default function Home() {
           <h1>
             Hi, I’m <span className="home-name">Diego.</span>
           </h1>
-          <p className="home-role">Full-stack engineer & technical lead.</p>
+          <p className="home-role">
+            Full-stack technical lead & AI systems engineer.
+          </p>
           <p className="home-description">
-            I build web products, lead teams, and run the systems behind them.
+            I ship React, Go, and Python platforms, lead engineering teams, and
+            optimize the LLM infrastructure underneath.
           </p>
           <TechStack
             items={['React', 'TypeScript', 'Go', 'Python', 'AWS']}
@@ -159,7 +176,6 @@ export default function Home() {
               aria-label={`Preview ${project.name} case study`}
             >
               <img
-                key={project.slug}
                 src={cover.src}
                 alt={cover.alt}
                 width="1280"
@@ -216,6 +232,19 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <aside className="home-endorsement" aria-label="Engineering endorsement">
+        <Quote size={18} strokeWidth={1.6} aria-hidden="true" />
+        <blockquote cite="https://www.linkedin.com/in/developerdiego/details/recommendations/">
+          <p>
+            “He’s someone you can trust to take a task, run with it, and deliver
+            real value to the team.”
+          </p>
+          <cite>Jeremy Ashley · CTO, DFW Software Consulting</cite>
+        </blockquote>
+        <Link to="/about#about-recommendations-heading">
+          All recommendations <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </aside>
       <div className="home-links">
         <Link className="home-lab-link" to="/infrastructure">
           <Cpu size={22} aria-hidden="true" />
