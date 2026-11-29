@@ -45,7 +45,7 @@ const projects = [
     description: '9 GPUs (240 GiB) · ExLlamaV3 & TabbyAPI.',
     metric: '3 merged fixes',
     metricCaption:
-      '+18% cold prompts & 6.7× faster concurrent streaming merged upstream.',
+      '6-GPU benchmarks: +18% cold prompts & 6.7× concurrent streaming merged upstream.',
   },
 ]
 
