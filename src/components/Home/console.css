@@ -11,7 +11,7 @@
   grid-template-areas:
     'intro preview'
     'work preview';
-  align-items: center;
+  align-items: start;
   gap: 16px 32px;
   padding: 28px 0 32px;
 }
@@ -109,7 +109,10 @@
   width: 100%;
   max-width: 560px;
   justify-self: end;
-  align-self: center;
+  align-self: start;
+  position: sticky;
+  top: 96px;
+  padding-top: 20px;
 }
 .home-stage-top {
   display: flex;
@@ -545,6 +548,8 @@
     margin-top: 16px;
   }
   .home-playground {
+    position: static;
+    top: auto;
     max-width: 460px;
     justify-self: center;
     padding-top: 4px;
