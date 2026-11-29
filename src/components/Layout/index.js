@@ -64,6 +64,7 @@ function updatePageMetadata(pathname) {
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const headerRef = useRef(null)
   const menuButton = useRef(null)
   const main = useRef(null)
   const previousPath = useRef(location.pathname)
@@ -86,6 +87,16 @@ export default function Layout() {
     }
     previousPath.current = location.pathname
   }, [location.pathname, location.hash])
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    function closeOnOutsidePress(event) {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', closeOnOutsidePress)
+    return () => document.removeEventListener('mousedown', closeOnOutsidePress)
+  }, [menuOpen])
   function closeOnEscape(event) {
     if (event.key === 'Escape' && menuOpen) {
       setMenuOpen(false)
@@ -100,7 +111,7 @@ export default function Layout() {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <Link className="brand" to="/" aria-label="Diego Espino home">
           <span className="brand-mark" aria-hidden="true">
             <RobotMark width="38" height="38" />

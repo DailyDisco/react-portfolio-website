@@ -60,6 +60,8 @@ const fallbackIcons = {
   kestra: Workflow,
   exllamav3: Cpu,
   tabbyapi: Server,
+  vllm: Server,
+  litellm: Network,
   'gpu workloads': Cpu,
   'openai-compatible gateway': Network,
   'automated provisioning': Workflow,

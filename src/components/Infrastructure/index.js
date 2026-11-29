@@ -26,8 +26,10 @@ export default function Infrastructure() {
           <p className="eyebrow">HOMELAB, AGENTS & OPEN SOURCE</p>
           <h1>Under the hood.</h1>
           <p>
-            I built a local inference server, now expanded to eight GPUs.
-            Operating it led to fixes merged into ExLlamaV3 and TabbyAPI.
+            I run nine local GPUs (240 GiB VRAM) through LiteLLM, TabbyAPI
+            (ExLlamaV3), and vLLM: eight RTX 3090s running Qwen Flash-Next plus
+            two Inkling instances, and an RTX A6000 Inkling worker on Proxmox.
+            Operating the stack led to three fixes merged upstream.
           </p>
         </header>
         <LabExplorer />
@@ -71,9 +73,40 @@ export default function Infrastructure() {
             <a
               className="text-link"
               href="https://github.com/turboderp-org/exllamav3/pull/447"
+              target="_blank"
+              rel="noreferrer"
             >
               <GitPullRequest size={17} aria-hidden="true" />
               Merged PR #447 <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </article>
+          <article>
+            <div
+              className="contribution-readout"
+              aria-label="6.7 times faster concurrent streaming"
+            >
+              <span className="contribution-number">
+                6.7<span>×</span>
+              </span>
+              <span>concurrent stream speed (3.7 → 24.8 tok/s)</span>
+            </div>
+            <p className="eyebrow contribution-technology">
+              <TechIcon name="Python" /> EXLLAMAV3 · PYTHON
+            </p>
+            <h3>Fair scheduling under load</h3>
+            <p>
+              Added opt-in fair_gen_rounds and fair_chunk_size scheduling during
+              overlapping prefills, reducing max token pause from 0.90 s to
+              0.50 s while keeping solo decode unchanged.
+            </p>
+            <a
+              className="text-link"
+              href="https://github.com/turboderp-org/exllamav3/pull/448"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <GitPullRequest size={17} aria-hidden="true" />
+              Merged PR #448 <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </article>
           <article>
@@ -97,41 +130,70 @@ export default function Infrastructure() {
             <a
               className="text-link"
               href="https://github.com/theroyallab/tabbyAPI/pull/493"
+              target="_blank"
+              rel="noreferrer"
             >
               <GitPullRequest size={17} aria-hidden="true" />
               Merged PR #493 <ArrowUpRight size={17} aria-hidden="true" />
             </a>
           </article>
         </div>
-        <div className="infrastructure-case-link">
-          <p>
-            <strong>Under upstream review</strong> · Open as of October 13, 2026
-          </p>
-          <p>
-            <a
-              className="text-link"
-              href="https://github.com/mw00/project-maya/pull/138"
-            >
-              Maya: prompt pipelining #138
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-            {' · '}
-            <a
-              className="text-link"
-              href="https://github.com/mw00/project-maya/pull/144"
-            >
-              Maya: resumable reads #144
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-            {' · '}
-            <a
-              className="text-link"
-              href="https://github.com/NousResearch/hermes-agent/pull/136021"
-            >
-              Hermes: bounded cleanup #136021
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          </p>
+        <div className="open-pr-section">
+          <div className="open-pr-header">
+            <h3>Active upstream PRs</h3>
+            <p className="open-pr-note">Open as of November 2026</p>
+          </div>
+          <ul className="open-pr-list">
+            {[
+              {
+                repo: 'ExLlamaV3',
+                number: '#616',
+                title: 'TP rank CPU page cache: handle empty cache shard',
+                url: 'https://github.com/turboderp-org/exllamav3/pull/616',
+              },
+              {
+                repo: 'ExLlamaV3',
+                number: '#607',
+                title: 'LoRA: keep adapters applied on fused EXL3 decode paths',
+                url: 'https://github.com/turboderp-org/exllamav3/pull/607',
+              },
+              {
+                repo: 'TabbyAPI',
+                number: '#526',
+                title: 'ExLlamaV3: wire up LoRA loading, listing, and unloading',
+                url: 'https://github.com/theroyallab/tabbyAPI/pull/526',
+              },
+              {
+                repo: 'Hermes Agent',
+                number: '#159347',
+                title: 'Desktop: share a plugin install link from Plugins rows',
+                url: 'https://github.com/NousResearch/hermes-agent/pull/159347',
+              },
+              {
+                repo: 'Hermes Agent',
+                number: '#145397',
+                title: 'Desktop update: read macOS process time with /bin/date',
+                url: 'https://github.com/NousResearch/hermes-agent/pull/145397',
+              },
+              {
+                repo: 'Hermes Agent',
+                number: '#136021',
+                title: 'Package manager: cap unleased dependency generations',
+                url: 'https://github.com/NousResearch/hermes-agent/pull/136021',
+              },
+            ].map((pr) => (
+              <li key={pr.url}>
+                <a href={pr.url} target="_blank" rel="noreferrer">
+                  <span className="open-pr-repo">
+                    {pr.repo} {pr.number}
+                  </span>
+                  <span className="open-pr-title">{pr.title}</span>
+                  <span className="open-pr-status">Open</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section
@@ -190,6 +252,8 @@ export default function Infrastructure() {
           <a
             className="text-link"
             href="https://github.com/DailyDisco/claude-code-setup"
+            target="_blank"
+            rel="noreferrer"
           >
             Inspect my development workflows and build/test hooks
             <ArrowUpRight size={18} aria-hidden="true" />
@@ -224,7 +288,9 @@ export default function Infrastructure() {
                 items={['Proxmox', 'Linux']}
                 label="Compute technologies"
               />
-              <span className="system-detail">GPU workloads</span>
+              <span className="system-detail">
+                GPU workloads · 8 × RTX 3090 + RTX A6000
+              </span>
             </dd>
           </div>
           <div>

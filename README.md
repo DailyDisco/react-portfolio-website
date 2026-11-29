@@ -11,6 +11,8 @@ npm start
 
 Node 22 is pinned for local and Vercel builds. This checkout retains React 17 and Create React App 5. `.npmrc` enables legacy peer resolution because the preserved React Leaflet dependency declares React 18 peers; the current interface does not import Leaflet. A framework migration is separate work.
 
+The root commands above run the CRA portfolio (React `^17.0.2`, `react-scripts` `5.0.1`). Use `npm start`, not the legacy `npm run dev`, which references a missing root `app.js`. `portfolio-blog/` is a separate Sanity Studio 2.x project. Run `npm start` or `npm run build` from that directory for the Studio, not from the portfolio root.
+
 ## Edit content
 
 All portfolio content and images live in the repository. There is no database, sign-in, or upload dashboard.

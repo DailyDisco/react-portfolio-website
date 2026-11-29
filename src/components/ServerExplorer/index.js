@@ -7,13 +7,13 @@ const hardware = {
     label: 'GPUs',
     title: 'Eight RTX 3090s.',
     description:
-      'Eight GPUs run local models. This layout is a schematic, not a scale replica.',
+      'Four cards run Qwen3.8-Flash-Next on TabbyAPI/ExLlamaV3 and four run two vLLM Inkling instances, paired with a Proxmox RTX A6000 worker (9 GPUs, 240 GiB total). This layout is a schematic, not a scale replica.',
   },
   memory: {
     label: 'Memory',
     title: '192 GiB combined.',
     description:
-      'Each card has 24 GiB. Usable model capacity also depends on runtime and memory overhead.',
+      'Each RTX 3090 has 24 GiB (192 GiB in this chassis), plus a 48 GiB RTX A6000 worker host for 240 GiB combined local inference VRAM.',
   },
   airflow: {
     label: 'Airflow',

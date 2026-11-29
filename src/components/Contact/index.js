@@ -4,17 +4,37 @@ import emailjs from '@emailjs/browser'
 import { ArrowDown, ArrowUpRight, Check, Copy, Send } from 'lucide-react'
 import './style.css'
 
+function validateField(name, value) {
+  const trimmed = value.trim()
+  if (name === 'name') return trimmed ? '' : 'Please enter your name.'
+  if (name === 'email') {
+    if (!trimmed) return 'Please enter your email address.'
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+      ? ''
+      : 'Please enter a valid email address.'
+  }
+  if (name === 'message') return trimmed ? '' : 'Please enter a message.'
+  return ''
+}
+
 const Contact = () => {
   const formReference = useRef(null)
   const submissionPending = useRef(false)
   const mounted = useRef(true)
+  const copyTimer = useRef(null)
   const [status, setStatus] = useState('idle')
   const [copyStatus, setCopyStatus] = useState('idle')
+  const [fieldErrors, setFieldErrors] = useState({
+    name: '',
+    email: '',
+    message: '',
+  })
 
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
+      if (copyTimer.current) clearTimeout(copyTimer.current)
     }
   }, [])
 
@@ -29,7 +49,17 @@ const Contact = () => {
         field.value.trim() ? '' : 'Please complete this field.'
       )
     }
+    const nextErrors = {
+      name: validateField('name', form.elements.namedItem('name').value),
+      email: validateField('email', form.elements.namedItem('email').value),
+      message: validateField(
+        'message',
+        form.elements.namedItem('message').value
+      ),
+    }
+    setFieldErrors(nextErrors)
     if (!form.reportValidity()) return
+    if (nextErrors.name || nextErrors.email || nextErrors.message) return
 
     submissionPending.current = true
     setStatus('sending')
@@ -45,6 +75,7 @@ const Contact = () => {
       )
       if (mounted.current) {
         form.reset()
+        setFieldErrors({ name: '', email: '', message: '' })
         setStatus('success')
       }
     } catch {
@@ -58,19 +89,38 @@ const Contact = () => {
   }
 
   const copyEmail = async () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current)
     setCopyStatus('copying')
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error('Clipboard unavailable')
       await navigator.clipboard.writeText('diegoespinowork@gmail.com')
-      if (mounted.current) setCopyStatus('success')
+      if (mounted.current) {
+        setCopyStatus('success')
+        copyTimer.current = setTimeout(() => {
+          if (mounted.current) setCopyStatus('idle')
+        }, 3500)
+      }
     } catch {
       if (mounted.current) setCopyStatus('error')
     }
   }
 
   const clearValidation = (event) => {
+    const { name } = event.target
     event.target.setCustomValidity('')
+    if (name in fieldErrors && fieldErrors[name]) {
+      setFieldErrors((current) => ({ ...current, [name]: '' }))
+    }
+  }
+
+  const validateOnBlur = (event) => {
+    const { name, value } = event.target
+    if (!(name in fieldErrors)) return
+    setFieldErrors((current) => ({
+      ...current,
+      [name]: validateField(name, value),
+    }))
   }
   const isSending = status === 'sending'
 
@@ -115,8 +165,10 @@ const Contact = () => {
             <a
               className="text-link"
               href={`${process.env.PUBLIC_URL || ''}/resume/Diego_Espino_Resume.pdf`}
+              target="_blank"
+              rel="noreferrer"
             >
-              <ArrowDown size={17} aria-hidden="true" /> Read my resume
+              <ArrowDown size={17} aria-hidden="true" /> Download resume (PDF)
             </a>
           </div>
           <p
@@ -136,12 +188,16 @@ const Contact = () => {
             <a
               className="button button-secondary"
               href="https://www.linkedin.com/in/developerdiego/"
+              target="_blank"
+              rel="noreferrer"
             >
               LinkedIn <ArrowUpRight size={17} aria-hidden="true" />
             </a>
             <a
               className="button button-secondary"
               href="https://github.com/DailyDisco"
+              target="_blank"
+              rel="noreferrer"
             >
               GitHub <ArrowUpRight size={17} aria-hidden="true" />
             </a>
@@ -167,10 +223,21 @@ const Contact = () => {
                 name="name"
                 type="text"
                 autoComplete="name"
+                placeholder="Jane Doe"
                 required
                 readOnly={isSending}
+                aria-invalid={fieldErrors.name ? 'true' : undefined}
+                aria-describedby={
+                  fieldErrors.name ? 'contact-name-error' : undefined
+                }
                 onInput={clearValidation}
+                onBlur={validateOnBlur}
               />
+              {fieldErrors.name && (
+                <p id="contact-name-error" className="field-error">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="contact-email">Email</label>
@@ -179,9 +246,21 @@ const Contact = () => {
                 name="email"
                 type="email"
                 autoComplete="email"
+                placeholder="you@company.com"
                 required
                 readOnly={isSending}
+                aria-invalid={fieldErrors.email ? 'true' : undefined}
+                aria-describedby={
+                  fieldErrors.email ? 'contact-email-error' : undefined
+                }
+                onInput={clearValidation}
+                onBlur={validateOnBlur}
               />
+              {fieldErrors.email && (
+                <p id="contact-email-error" className="field-error">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
           </div>
           <div className="form-field">
@@ -192,6 +271,7 @@ const Contact = () => {
               id="contact-subject"
               name="subject"
               type="text"
+              placeholder="Senior / Lead Full-Stack role"
               readOnly={isSending}
               onInput={clearValidation}
             />
@@ -202,10 +282,21 @@ const Contact = () => {
               id="contact-message"
               name="message"
               rows="4"
+              placeholder="Tell me about the team, scope, or timeline."
               required
               readOnly={isSending}
+              aria-invalid={fieldErrors.message ? 'true' : undefined}
+              aria-describedby={
+                fieldErrors.message ? 'contact-message-error' : undefined
+              }
               onInput={clearValidation}
+              onBlur={validateOnBlur}
             />
+            {fieldErrors.message && (
+              <p id="contact-message-error" className="field-error">
+                {fieldErrors.message}
+              </p>
+            )}
           </div>
           <button className="button" type="submit" disabled={isSending}>
             {isSending ? 'Sending…' : 'Send message'}

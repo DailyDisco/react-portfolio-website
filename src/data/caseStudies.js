@@ -205,86 +205,112 @@ export const caseStudies = [
     },
     cardTitle: 'Local AI & open source',
     cardSummary:
-      'Two fixes merged upstream. Cold prompt processing improved 18% in my six-GPU benchmark.',
+      'Three fixes merged upstream. Cold prompts improved 18% and concurrent streaming rose from 3.7 to 24.8 tok/s.',
     visual: {
       src: '/work/inference-benchmark.svg',
       alt: 'Six GPU plates alongside measured cold prompt throughput rising from 1,238 to 1,458 tokens per second.',
       caption: 'Six-GPU benchmark · merged fixes',
     },
     summary:
-      'My local AI server now runs eight GPUs. Operating it led to two merged upstream fixes, including 18% faster cold prompt processing on the earlier six-GPU setup.',
-    outcome: '18% faster cold prompt processing in a six-GPU benchmark',
+      'I run 240 GiB of local GPU memory across eight RTX 3090s and an RTX A6000 using LiteLLM, TabbyAPI (ExLlamaV3), and vLLM. Operating the stack led to three merged upstream fixes.',
+    outcome:
+      '3 upstream fixes merged (+18% cold prompts; 6.7× faster concurrent streaming)',
     role: 'Independent infrastructure owner · Open-source contributor',
     period: 'Ongoing · Upstream fixes merged October 2026',
     brief: {
       ownership:
-        'Built and operate an eight-GPU inference server; traced performance and recovery problems into ExLlamaV3 and TabbyAPI.',
+        'Built and operate a two-host, nine-GPU inference cluster (8 × RTX 3090 running Qwen3.8-Flash-Next + two Inkling instances, plus a Proxmox RTX A6000 Inkling worker) behind LiteLLM; traced bottlenecks and recovery bugs into ExLlamaV3 and TabbyAPI.',
       decision:
-        'Parallelize CPU all-reduce with AVX2, and release an old generator before allocating its replacement to avoid overlapping host caches.',
+        'Route coding agents through LiteLLM across TabbyAPI/ExLlamaV3 and three vLLM Inkling workers; parallelize CPU all-reduce with AVX2, add fair generation scheduling, and release old generators before allocating replacements.',
       verification:
-        'Measured 1,238 → 1,458 cold-prompt tokens/second on six GPUs, with unchanged decode speed. Both fixes merged; generator release has regression coverage.',
+        'Measured 1,238 → 1,458 cold-prompt tokens/second and 3.7 → 24.8 concurrent streaming tokens/second on six GPUs, with solo decode unchanged. All three fixes merged.',
     },
     stack: [
       'C++',
       'Python',
-      'Project Maya',
-      'ExLlamaV3',
+      'LiteLLM',
       'TabbyAPI',
+      'ExLlamaV3',
+      'vLLM',
       'Linux',
       'Proxmox',
       'Docker',
       'Tailscale',
     ],
     highlights: [
-      { value: '8 GPUs', label: 'NVIDIA RTX 3090 inference server' },
-      { value: '192 GiB', label: 'combined GPU memory' },
-      { value: '2', label: 'fixes merged upstream' },
+      { value: '9 GPUs', label: '8 × RTX 3090 + 1 × RTX A6000' },
+      { value: '240 GiB', label: 'combined local inference VRAM' },
+      { value: '3', label: 'fixes merged upstream' },
     ],
     challenge:
-      'My inference server for coding agents now has eight NVIDIA RTX 3090 GPUs. Before the expansion, operating the stack exposed both a CPU communication bottleneck during prompt processing and a cache-lifetime problem during error recovery. I traced both into the upstream projects.',
+      'My local inference cluster serves coding agents across nine GPUs (240 GiB VRAM): an eight-RTX-3090 workstation running one Qwen3.8-Flash-Next instance on TabbyAPI/ExLlamaV3 (4 GPUs) and two Inkling-2-Mini instances on vLLM (4 GPUs), paired with a third Inkling-2-Mini long-context worker on an RTX A6000 (48 GiB) in Proxmox, all unified behind LiteLLM. Operating multi-user agent workloads exposed a CPU communication bottleneck during prompt processing, severe streaming stalls during concurrent long-prompt ingestion, and a cache-lifetime problem during error recovery.',
     approach: [
       {
+        title: 'Multi-host inference routing with LiteLLM, TabbyAPI, and vLLM',
+        body: 'LiteLLM exposes an OpenAI-compatible gateway across two GPU hosts: four RTX 3090s serve Qwen3.8-Flash-Next through TabbyAPI and ExLlamaV3, four RTX 3090s run two load-balanced vLLM Inkling-2-Mini instances, and a Proxmox RTX A6000 (48 GiB) handles long-context vLLM Inkling requests and overflow.',
+      },
+      {
         title: 'ExLlamaV3 CPU all-reduce performance',
-        body: 'In ExLlamaV3, I implemented multithreaded AVX2 CPU all-reduce for tensor-parallel inference. Cold prompt throughput rose from 1,238 to 1,458 tokens per second in my six-GPU benchmark, an 18% improvement. Decode speed remained unchanged.',
+        body: 'In ExLlamaV3 (PR #447), I implemented multithreaded AVX2 CPU all-reduce for tensor-parallel inference. Cold prompt throughput rose from 1,238 to 1,458 tokens per second in my six-GPU benchmark, an 18% improvement. Decode speed remained unchanged.',
+      },
+      {
+        title: 'ExLlamaV3 fair scheduling under concurrent load',
+        body: 'In ExLlamaV3 (PR #448), I added opt-in fair_gen_rounds and fair_chunk_size scheduling between prompt ingestion and token generation. In my six-GPU benchmark during a 33,620-token concurrent prompt ingest, active streaming stayed at 24.8 tokens per second instead of dropping to 3.7 (max token pause dropped from 0.90 s to 0.50 s), trading longer background ingest (62 s vs 29 s) while keeping solo decode unchanged.',
       },
       {
         title: 'TabbyAPI generator replacement',
-        body: 'In TabbyAPI, I changed generator replacement to release the old instance before constructing its replacement. This prevents overlapping main-process host caches during that recovery path. A regression test checks object release.',
+        body: 'In TabbyAPI (PR #493), I changed generator replacement to release the old instance before constructing its replacement. This prevents overlapping main-process host caches during that recovery path. A regression test checks object release.',
       },
       {
         title: 'Homelab provisioning and operations',
-        body: 'Alongside inference, I operate Proxmox virtual machines and a dozen self-hosted services with Linux, Docker Compose, Caddy, and Cloudflare Tunnels. Provisioning includes Tailscale-only administration, metrics, and logs from first boot.',
+        body: 'Alongside inference, I operate Proxmox virtual machines and self-hosted services with Linux, Docker Compose, Caddy, and Cloudflare Tunnels. Provisioning includes Tailscale-only administration, metrics, and logs from first boot.',
       },
       {
-        title: 'Prompt pipelining in Project Maya · open PR',
-        body: 'I proposed overlapping prompt processing across GPU stages in CUDA/C++. In my seven-RTX-3090 benchmark, a 2K-token agent tool turn fell from 6.04 seconds to 4.07 seconds. Longer prompts did not show equivalent gains. The proposal remains under upstream review as of October 13, 2026.',
-      },
-      {
-        title: 'Fair scheduling in Project Maya · open PR',
-        body: 'A second proposal lets a long prompt read yield to a waiting request, preserving completed work so it can resume. My benchmark showed the trade-off: the short request waited less, while the long read took longer. This is a choice about responsiveness under contention; the PR remains open as of October 13, 2026.',
+        title: 'Active upstream work in ExLlamaV3, TabbyAPI, and Hermes',
+        body: 'As of November 2026, active open contributions cover empty TP rank CPU page-cache shard handling (#616) and fused-decode LoRA adapter support (#607) in ExLlamaV3, wiring LoRA loading/listing/unloading in TabbyAPI (#526), and desktop plugin sharing and update fixes in Hermes Agent (#159347, #145397, #136021).',
       },
     ],
     results: [
-      'ExLlamaV3 and TabbyAPI fixes were merged upstream.',
-      'Measured an 18% cold prompt throughput improvement on the six-GPU setup.',
+      'Three upstream fixes merged across ExLlamaV3 (#447, #448) and TabbyAPI (#493).',
+      'Measured 18% higher cold prompt throughput (1,238 to 1,458 tok/s) on the six-GPU setup.',
+      'Improved concurrent streaming speed from 3.7 to 24.8 tok/s during long prompt ingestion with solo decode unchanged.',
       'Added regression coverage for the generator-release ordering fix.',
     ],
     links: [
       {
-        label: 'ExLlamaV3 performance fix',
+        label: 'ExLlamaV3 #447 · AVX2 CPU all-reduce',
         url: 'https://github.com/turboderp-org/exllamav3/pull/447',
+        status: 'merged',
       },
       {
-        label: 'TabbyAPI recovery fix',
+        label: 'ExLlamaV3 #448 · Fair generation scheduling',
+        url: 'https://github.com/turboderp-org/exllamav3/pull/448',
+        status: 'merged',
+      },
+      {
+        label: 'TabbyAPI #493 · Generator recovery release order',
         url: 'https://github.com/theroyallab/tabbyAPI/pull/493',
+        status: 'merged',
       },
       {
-        label: 'Maya prompt pipelining · open PR #138',
-        url: 'https://github.com/mw00/project-maya/pull/138',
+        label: 'ExLlamaV3 #616 · Empty TP cache shard handling',
+        url: 'https://github.com/turboderp-org/exllamav3/pull/616',
+        status: 'open',
       },
       {
-        label: 'Maya scheduling · open PR #144',
-        url: 'https://github.com/mw00/project-maya/pull/144',
+        label: 'ExLlamaV3 #607 · Fused-decode LoRA support',
+        url: 'https://github.com/turboderp-org/exllamav3/pull/607',
+        status: 'open',
+      },
+      {
+        label: 'TabbyAPI #526 · ExLlamaV3 LoRA endpoints',
+        url: 'https://github.com/theroyallab/tabbyAPI/pull/526',
+        status: 'open',
+      },
+      {
+        label: 'Hermes Agent #159347 · Plugin install link sharing',
+        url: 'https://github.com/NousResearch/hermes-agent/pull/159347',
+        status: 'open',
       },
     ],
   },

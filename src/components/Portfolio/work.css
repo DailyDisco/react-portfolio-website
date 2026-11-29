@@ -38,6 +38,12 @@
   object-fit: contain;
   object-position: center;
 }
+.work-card-visual[data-project$='-cover'] img {
+  object-fit: cover;
+}
+.work-card-link:hover .work-card-picture {
+  border-color: var(--brand-hardware);
+}
 .work-card-visual[data-project='property-platform'] img {
   max-width: none;
   width: 176%;
@@ -60,6 +66,21 @@
   flex-direction: column;
   gap: 15px;
   padding: 22px 0 0;
+}
+.work-card-meta {
+  display: grid;
+  gap: 8px;
+}
+.work-card-outcome {
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-edge);
+  color: var(--brand-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 .selected-work-grid h2 {
   display: flex;
@@ -112,12 +133,18 @@
   outline-color: var(--brand-accent);
   outline-offset: 8px;
 }
-.supporting-project {
+.segmented-page > .page-panel.supporting-project {
   display: flex;
   align-items: center;
   gap: 30px;
-  border-radius: 0;
-  background: transparent;
+  padding: 28px;
+  border: 1px solid var(--brand-edge);
+  border-radius: var(--radius-card);
+  background: var(--brand-surface);
+}
+.supporting-stack {
+  margin-top: 14px;
+  color: var(--brand-muted);
 }
 .supporting-project > svg {
   flex-shrink: 0;

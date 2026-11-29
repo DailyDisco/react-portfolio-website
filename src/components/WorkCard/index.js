@@ -24,6 +24,12 @@ export default function WorkCard({ study }) {
           </figure>
         )}
         <div className="work-card-body">
+          <div className="work-card-meta">
+            <span className="project-context">{study.category}</span>
+            {study.outcome && (
+              <span className="work-card-outcome">{study.outcome}</span>
+            )}
+          </div>
           <h2>
             {study.cardTitle || study.title}
             <ArrowUpRight size={21} strokeWidth={1.5} aria-hidden="true" />

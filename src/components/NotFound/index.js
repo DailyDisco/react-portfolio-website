@@ -10,11 +10,22 @@ export default function NotFound() {
       </h1>
       <p>
         You can find my current projects and engineering case studies in
-        Selected Work.
+        Selected Work, or jump to another section below.
       </p>
-      <Link className="button" to="/portfolio">
-        View selected work →
-      </Link>
+      <div className="actions">
+        <Link className="button" to="/portfolio">
+          View selected work →
+        </Link>
+        <Link className="button button-secondary" to="/">
+          Home
+        </Link>
+        <Link className="text-link" to="/infrastructure">
+          Homelab
+        </Link>
+        <Link className="text-link" to="/contact">
+          Contact
+        </Link>
+      </div>
     </section>
   )
 }

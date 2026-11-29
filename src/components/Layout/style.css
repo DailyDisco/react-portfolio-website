@@ -5,11 +5,15 @@
   color: var(--brand-ink);
 }
 .site .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 30;
   min-height: 88px;
   padding: 20px max(40px, calc((100% - 1280px) / 2));
   border-bottom: 1px solid var(--brand-edge);
-  background: transparent;
+  background: rgb(var(--brand-backdrop-rgb) / 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--brand-ink);
 }
 .site .brand {
@@ -101,6 +105,12 @@
   color: var(--brand-muted);
   font-size: 1.125rem;
   line-height: 1.65;
+}
+.page-shell .page-heading .actions {
+  margin-top: 25px;
+}
+.page-shell .page-heading .actions .button {
+  margin-top: 0;
 }
 .page-shell .section {
   padding-block: 48px;
@@ -240,12 +250,15 @@
     min-height: 44px;
   }
   .site .primary-navigation.is-open {
-    gap: 0;
+    gap: 2px;
     padding: 16px 20px;
     margin-top: 16px;
     background: var(--brand-surface);
     border: 1px solid var(--brand-edge);
     border-radius: var(--radius-card);
+  }
+  .site .primary-navigation.is-open > a {
+    min-height: 44px;
   }
   .primary-navigation > a.active {
     color: var(--brand-accent);
